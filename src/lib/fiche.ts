@@ -99,7 +99,7 @@ export type Scoring = {
 };
 
 const COLONNES =
-  "id,enseigne,siret,adresse,contact,fonction_contact,telephone,email,contact2,fonction_contact2,telephone2,email2,origine,statut,qualite_donnee,surface_m2,horaires,notes,decideur,territoire,stabilite,exclu,motif_exclusion,opposition,desinscrit,desinscrit_le,rapprochement_sirene,controle_bodacc,code_naf,date_collecte,donnees_publiques,donnees_publiques_le,jeton_desinscription,commercial_id,metier_id,metiers(metier),communes(commune,code_postal),commerciaux(nom)";
+  "id,enseigne,siret,adresse,contact,fonction_contact,telephone,email,contact2,fonction_contact2,telephone2,email2,origine,statut,qualite_donnee,surface_m2,horaires,notes,decideur,territoire,stabilite,exclu,motif_exclusion,opposition,desinscrit,desinscrit_le,rapprochement_sirene,controle_bodacc,code_naf,date_collecte,donnees_publiques,donnees_publiques_le,jeton_desinscription,commercial_id,metier_id,metiers(metier),communes(commune,code_postal),commerciaux!prospects_commercial_id_fkey(nom)";
 
 export function useFiche(id: number) {
   return useQuery({
