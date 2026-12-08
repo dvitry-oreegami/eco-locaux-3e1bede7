@@ -160,6 +160,15 @@ function Page() {
               Retour à ma tournée
             </Link>
             {!annulee && (
+              <Link
+                to="/clients/$id"
+                params={{ id: String(pid) }}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Ouvrir la fiche du commerce
+              </Link>
+            )}
+            {!annulee && (
               <Button variant="outline" onClick={() => void annuler()}>
                 Annuler cette visite
               </Button>
