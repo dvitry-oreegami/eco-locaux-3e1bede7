@@ -299,6 +299,25 @@ function Page() {
             <p className="mt-3 text-xs text-muted-foreground">
               Pour ajouter un commerce absent de la liste, cherchez-le par nom ou adresse.
             </p>
+            {!maintenance && nb != null && (
+              <form onSubmit={(e) => void fixerNombre(e)} className="mt-4 border-t pt-3">
+                <Label htmlFor="nb2" className="text-sm">
+                  Modifier le nombre de visites du jour (actuellement {nb})
+                </Label>
+                <div className="mt-2 flex gap-2">
+                  <Input
+                    id="nb2"
+                    inputMode="numeric"
+                    placeholder={`1 à ${MAX}`}
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                  />
+                  <Button type="submit" variant="outline">
+                    Changer
+                  </Button>
+                </div>
+              </form>
+            )}
           </aside>
         </div>
       )}
