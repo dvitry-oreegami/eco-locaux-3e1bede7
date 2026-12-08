@@ -1,8 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/eco/Shell";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { joursOuvresRestants, jourCourt, moisEnLettres } from "@/lib/dates";
 import { dateFr } from "@/lib/fiche";
+import { useMarquerTraitee } from "@/lib/alertes";
 import { useJournee } from "@/lib/journee";
 
 export const Route = createFileRoute("/_app/journee/")({
@@ -21,6 +22,7 @@ function Carte({ titre, children }: { titre: string; children: React.ReactNode }
 
 function Page() {
   const { data, isLoading, error } = useJournee();
+  const marquer = useMarquerTraitee();
 
   const action = (
     <div className="flex flex-wrap gap-2">
@@ -131,6 +133,15 @@ function Page() {
                 )}
                 {m.objet ? ` · « ${m.objet} »` : ""}
                 {m.message_erreur ? ` · ${m.message_erreur}` : ""}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2 h-7"
+                  disabled={marquer.isPending}
+                  onClick={() => marquer.mutate({ type: "mail", id: m.id })}
+                >
+                  Marquer comme traité
+                </Button>
               </li>
             ))}
           </ul>

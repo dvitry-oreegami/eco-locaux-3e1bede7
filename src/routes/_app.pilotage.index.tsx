@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useMarquerTraitee } from "@/lib/alertes";
 import { aujourdhui } from "@/lib/dates";
 import { dateFr, eur } from "@/lib/fiche";
 
@@ -63,6 +64,7 @@ function lundi(jour: string, decalage: number): string {
 function Page() {
   const [dec, setDec] = useState(0);
   const lun = lundi(aujourdhui(), dec);
+  const marquer = useMarquerTraitee();
 
   const q = useQuery({
     queryKey: ["direction-rapport", lun],
@@ -78,11 +80,13 @@ function Page() {
           .from("prospects")
           .select("id,enseigne")
           .eq("controle_bodacc", "Procédure à vérifier")
+          .is("procedure_traitee_le", null)
           .limit(50),
         supabase
           .from("mails_envoyes")
           .select("id,objet,message_erreur,prospect_id,prospects(enseigne)")
           .eq("statut", "Erreur")
+          .is("erreur_traitee_le", null)
           .limit(50),
       ]);
       if (r.error) throw new Error(r.error.message);
@@ -105,22 +109,7 @@ function Page() {
   if (q.isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (q.error || !q.data)
     return <p className="text-sm text-destructive">Impossible de charger le rapport.</p>;
-  const brut = (q.data.rapport ?? {}) as Partial<Rapport>;
-  const r: Rapport = {
-    semaine_debut: brut.semaine_debut ?? lun,
-    semaine_fin: brut.semaine_fin ?? lun,
-    par_commercial: brut.par_commercial ?? [],
-    objectifs_mois: brut.objectifs_mois ?? [],
-    relances_en_retard: brut.relances_en_retard ?? [],
-    rdv_semaine_suivante: brut.rdv_semaine_suivante ?? [],
-    offres_par_statut: brut.offres_par_statut ?? {},
-    a_prioriser: brut.a_prioriser ?? [],
-    alertes: {
-      procedures_a_verifier: brut.alertes?.procedures_a_verifier ?? 0,
-      mails_en_erreur: brut.alertes?.mails_en_erreur ?? 0,
-      demandes_entrantes_a_attribuer: brut.alertes?.demandes_entrantes_a_attribuer ?? 0,
-    },
-  };
+  const r = q.data.rapport;
   const totalVisites = r.par_commercial.reduce((s, x) => s + x.visites, 0);
   const objectif = (nom: string | null) =>
     r.objectifs_mois.find((o) => o.commercial === nom)?.objectif_visites;
@@ -180,6 +169,15 @@ function Page() {
                 >
                   {x.enseigne ?? "Sans nom"} : ouvrir la fiche
                 </Link>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2 h-7"
+                  disabled={marquer.isPending}
+                  onClick={() => marquer.mutate({ type: "procedure", id: x.id })}
+                >
+                  Marquer comme traité
+                </Button>
               </li>
             ))}
             {q.data.mailsErreur.map((x) => (
@@ -198,6 +196,15 @@ function Page() {
                 )}
                 {x.objet ? ` · « ${x.objet} »` : ""}
                 {x.message_erreur ? ` · ${x.message_erreur}` : ""}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2 h-7"
+                  disabled={marquer.isPending}
+                  onClick={() => marquer.mutate({ type: "mail", id: x.id })}
+                >
+                  Marquer comme traité
+                </Button>
               </li>
             ))}
           </ul>
