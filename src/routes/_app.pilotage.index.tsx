@@ -67,18 +67,36 @@ function Page() {
   const q = useQuery({
     queryKey: ["direction-rapport", lun],
     queryFn: async () => {
-      const [r, f, p] = await Promise.all([
+      const [r, f, p, pr, me] = await Promise.all([
         supabase.rpc("rapport_hebdo", { p_semaine: lun }),
         supabase
           .from("prospects")
           .select("id", { count: "exact", head: true })
           .ilike("enseigne", "%[FICTIF]%"),
         supabase.from("parametres").select("poids_valides").limit(1).maybeSingle(),
+        supabase
+          .from("prospects")
+          .select("id,enseigne")
+          .eq("controle_bodacc", "Procédure à vérifier")
+          .limit(50),
+        supabase
+          .from("mails_envoyes")
+          .select("id,objet,message_erreur,prospect_id,prospects(enseigne)")
+          .eq("statut", "Erreur")
+          .limit(50),
       ]);
       if (r.error) throw new Error(r.error.message);
       return {
         rapport: r.data as unknown as Rapport,
         fictifs: f.count ?? 0,
+        procedures: (pr.data ?? []) as unknown as { id: number; enseigne: string | null }[],
+        mailsErreur: (me.data ?? []) as unknown as {
+          id: number;
+          objet: string | null;
+          message_erreur: string | null;
+          prospect_id: number | null;
+          prospects: { enseigne: string | null } | null;
+        }[],
         valides: Boolean((p.data as { poids_valides?: boolean } | null)?.poids_valides),
       };
     },
@@ -115,6 +133,60 @@ function Page() {
         <p className="rounded-md bg-muted p-3 text-sm">
           Le barème du score n'est pas encore validé : les classes sont provisoires.
         </p>
+      )}
+      {(q.data.procedures.length > 0 ||
+        q.data.mailsErreur.length > 0 ||
+        r.alertes.demandes_entrantes_a_attribuer > 0) && (
+        <section className="rounded-lg border-2 border-orange bg-orange/10 p-4 text-sm">
+          <h3 className="mb-3 text-lg font-semibold">
+            À traiter ({q.data.procedures.length + q.data.mailsErreur.length +
+              (r.alertes.demandes_entrantes_a_attribuer > 0 ? 1 : 0)}
+            )
+          </h3>
+          <ul className="space-y-2">
+            {r.alertes.demandes_entrantes_a_attribuer > 0 && (
+              <li>
+                <span className="font-medium">
+                  {r.alertes.demandes_entrantes_a_attribuer} demande(s) de visite à attribuer
+                </span>{" "}
+                ·{" "}
+                <Link to="/pilotage/demandes" className="font-semibold text-vert-fonce underline">
+                  Ouvrir les demandes
+                </Link>
+              </li>
+            )}
+            {q.data.procedures.map((x) => (
+              <li key={`p${x.id}`}>
+                <span className="font-medium">Procédure collective à vérifier</span> ·{" "}
+                <Link
+                  to="/clients/$id"
+                  params={{ id: String(x.id) }}
+                  className="font-semibold text-vert-fonce underline"
+                >
+                  {x.enseigne ?? "Sans nom"} : ouvrir la fiche
+                </Link>
+              </li>
+            ))}
+            {q.data.mailsErreur.map((x) => (
+              <li key={`m${x.id}`}>
+                <span className="font-medium">Mail en erreur</span> ·{" "}
+                {x.prospect_id != null ? (
+                  <Link
+                    to="/clients/$id"
+                    params={{ id: String(x.prospect_id) }}
+                    className="font-semibold text-vert-fonce underline"
+                  >
+                    {x.prospects?.enseigne ?? "Sans nom"} : ouvrir la fiche
+                  </Link>
+                ) : (
+                  "commerce inconnu"
+                )}
+                {x.objet ? ` · « ${x.objet} »` : ""}
+                {x.message_erreur ? ` · ${x.message_erreur}` : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
         <section className="rounded-lg border bg-white p-4">
@@ -252,10 +324,7 @@ function Page() {
         </section>
       )}
       <p className="text-xs text-muted-foreground">
-        Alertes : {r.alertes.procedures_a_verifier} procédure(s) collective(s) à vérifier,{" "}
-        {r.alertes.mails_en_erreur} mail(s) en erreur, {r.alertes.demandes_entrantes_a_attribuer}{" "}
-        demande(s) à attribuer. Le rapport du lundi 8 h par mail dépend du flux 18, inactif et en
-        mode test. Les enjeux sont des estimations ; la source est indiquée à chaque ligne.
+        Les enjeux sont des estimations ; la source est indiquée à chaque ligne.
       </p>
     </div>
   );
