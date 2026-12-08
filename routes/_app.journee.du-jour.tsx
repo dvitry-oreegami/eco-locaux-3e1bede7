@@ -5,6 +5,7 @@ import { Shell } from "@/components/eco/Shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { aujourdhui, dateParis } from "@/lib/dates";
+import { useAuth } from "@/lib/auth";
 import { useJournee } from "@/lib/journee";
 
 export const Route = createFileRoute("/_app/journee/du-jour")({
@@ -25,6 +26,8 @@ function lienMaps(adresses: string[]): string {
 
 function Page() {
   const journee = useJournee();
+  const { profil } = useAuth();
+  const moiId = profil?.id;
   const qc = useQueryClient();
   const jour = aujourdhui();
   const [erreur, setErreur] = useState("");
@@ -50,6 +53,21 @@ function Page() {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["visites-du-jour"] }),
       qc.invalidateQueries({ queryKey: ["journee"] }),
+    ]);
+  }
+
+  async function retirer(prospectId: number) {
+    setErreur("");
+    const { error } = await supabase
+      .from("tournee_etapes")
+      .delete()
+      .eq("commercial_id", journee.data ? (moiId as number) : -1)
+      .eq("jour", jour)
+      .eq("prospect_id", prospectId);
+    if (error) return setErreur("Retrait impossible : " + error.message);
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["journee"] }),
+      qc.invalidateQueries({ queryKey: ["tournee-existante"] }),
     ]);
   }
 
@@ -105,13 +123,22 @@ function Page() {
                       </Button>
                     </div>
                   ) : (
-                    <Link
-                      to="/journee/visite/$id"
-                      params={{ id: String(e.prospect_id) }}
-                      className={buttonVariants({ size: "sm" })}
-                    >
-                      Valider la visite
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        to="/journee/visite/$id"
+                        params={{ id: String(e.prospect_id) }}
+                        className={buttonVariants({ size: "sm" })}
+                      >
+                        Valider la visite
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void retirer(e.prospect_id)}
+                      >
+                        Retirer de ma tournée
+                      </Button>
+                    </div>
                   )}
                 </li>
               );
