@@ -66,7 +66,7 @@ export function Shell({
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="flex h-[72px] flex-none items-center justify-between border-b bg-white px-4 md:px-6">
+      <header className="flex h-16 flex-none items-center justify-between border-b bg-white px-4 md:h-[88px] md:px-6">
         <Logo />
         <Button
           variant="outline"

@@ -2,6 +2,8 @@ import { Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { menuPourRole } from "@/lib/roles";
+import { Shell } from "@/components/eco/Shell";
+import { AccesRefuse } from "@/components/eco/Etats";
 
 // Zone connectée : renvoie vers la connexion sans session, vers « Compte en attente » sans
 // validation, et vers le premier écran du menu si le rôle n'a pas accès à la page demandée.
@@ -18,11 +20,17 @@ function ZoneConnectee() {
     if (session === undefined || profil === undefined) return;
     if (!session) void nav({ to: "/connexion", replace: true });
     else if (!profil || menu.length === 0) void nav({ to: "/attente", replace: true });
-    else if (!autorise) void nav({ to: menu[0]?.to ?? "/attente", replace: true });
-  }, [session, profil, autorise, menu, nav]);
+  }, [session, profil, menu, nav]);
 
-  if (session === undefined || profil === undefined || !session || !profil || !autorise) {
+  if (session === undefined || profil === undefined || !session || !profil || menu.length === 0) {
     return <p className="p-8 text-sm text-muted-foreground">Chargement…</p>;
+  }
+  if (!autorise) {
+    return (
+      <Shell titre="Accès refusé">
+        <AccesRefuse />
+      </Shell>
+    );
   }
   return <Outlet />;
 }

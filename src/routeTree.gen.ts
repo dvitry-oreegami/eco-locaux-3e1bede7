@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AttenteRouteImport } from './routes/attente'
 import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as DemandeVisiteRouteImport } from './routes/demande-visite'
 import { Route as InscriptionRouteImport } from './routes/inscription'
 import { Route as MotDePasseRouteImport } from './routes/mot-de-passe'
 import { Route as AppClientsRouteImport } from './routes/_app.clients'
@@ -66,6 +67,11 @@ const AttenteRoute = AttenteRouteImport.update({
 const ConnexionRoute = ConnexionRouteImport.update({
   id: '/connexion',
   path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemandeVisiteRoute = DemandeVisiteRouteImport.update({
+  id: '/demande-visite',
+  path: '/demande-visite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InscriptionRoute = InscriptionRouteImport.update({
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/attente': typeof AttenteRoute
   '/connexion': typeof ConnexionRoute
+  '/demande-visite': typeof DemandeVisiteRoute
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
   '/clients': typeof AppClientsRouteWithChildren
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/attente': typeof AttenteRoute
   '/connexion': typeof ConnexionRoute
+  '/demande-visite': typeof DemandeVisiteRoute
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
   '/offres': typeof AppOffresRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/attente': typeof AttenteRoute
   '/connexion': typeof ConnexionRoute
+  '/demande-visite': typeof DemandeVisiteRoute
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
   '/_app/clients': typeof AppClientsRouteWithChildren
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/'
     | '/attente'
     | '/connexion'
+    | '/demande-visite'
     | '/inscription'
     | '/mot-de-passe'
     | '/clients'
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/'
     | '/attente'
     | '/connexion'
+    | '/demande-visite'
     | '/inscription'
     | '/mot-de-passe'
     | '/offres'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/attente'
     | '/connexion'
+    | '/demande-visite'
     | '/inscription'
     | '/mot-de-passe'
     | '/_app/clients'
@@ -487,6 +499,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AttenteRoute: typeof AttenteRoute
   ConnexionRoute: typeof ConnexionRoute
+  DemandeVisiteRoute: typeof DemandeVisiteRoute
   InscriptionRoute: typeof InscriptionRoute
   MotDePasseRoute: typeof MotDePasseRoute
 }
@@ -519,6 +532,13 @@ declare module '@tanstack/react-router' {
       path: '/connexion'
       fullPath: '/connexion'
       preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demande-visite': {
+      id: '/demande-visite'
+      path: '/demande-visite'
+      fullPath: '/demande-visite'
+      preLoaderRoute: typeof DemandeVisiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inscription': {
@@ -898,6 +918,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AttenteRoute: AttenteRoute,
   ConnexionRoute: ConnexionRoute,
+  DemandeVisiteRoute: DemandeVisiteRoute,
   InscriptionRoute: InscriptionRoute,
   MotDePasseRoute: MotDePasseRoute,
 }

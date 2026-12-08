@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Shell } from "@/components/eco/Shell";
 import { supabase } from "@/integrations/supabase/client";
+import { Chargement, ErreurBloc, EtatVide } from "@/components/eco/Etats";
 
 export const Route = createFileRoute("/_app/offres")({
   head: () => ({ meta: [{ title: "Offres · Eco-Locaux" }] }),
@@ -54,15 +55,13 @@ function Page() {
         secteur est renseignée par le service études avant transmission.
       </p>
       {offres.isLoading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <Chargement />
       ) : offres.error ? (
-        <p className="text-sm text-destructive">
-          Impossible de charger les offres : {(offres.error as Error).message}
-        </p>
+        <ErreurBloc titre="Impossible de charger les offres" onRetry={() => void offres.refetch()}>
+          {(offres.error as Error).message}
+        </ErreurBloc>
       ) : (offres.data ?? []).length === 0 ? (
-        <div className="rounded-lg border bg-white p-6 text-sm text-muted-foreground">
-          Aucune offre pour le moment.
-        </div>
+        <EtatVide>Aucune offre pour le moment.</EtatVide>
       ) : (
         <div className="overflow-x-auto rounded-lg border bg-white">
           <table className="w-full text-sm">
