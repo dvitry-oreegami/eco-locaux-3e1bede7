@@ -29,8 +29,13 @@ import { Route as AppJourneeDuJourRouteImport } from './routes/_app.journee.du-j
 import { Route as AppJourneeTourneeRouteImport } from './routes/_app.journee.tournee'
 import { Route as AppJourneeZoneRouteImport } from './routes/_app.journee.zone'
 import { Route as AppClientsIdIndexRouteImport } from './routes/_app.clients.$id.index'
+import { Route as AppClientsIdCompteRenduRouteImport } from './routes/_app.clients.$id.compte-rendu'
+import { Route as AppClientsIdDonneesPubliquesRouteImport } from './routes/_app.clients.$id.donnees-publiques'
+import { Route as AppClientsIdFactureRouteImport } from './routes/_app.clients.$id.facture'
 import { Route as AppClientsIdHistoriqueRouteImport } from './routes/_app.clients.$id.historique'
 import { Route as AppClientsIdInformationsRouteImport } from './routes/_app.clients.$id.informations'
+import { Route as AppClientsIdMailRouteImport } from './routes/_app.clients.$id.mail'
+import { Route as AppClientsIdOffreRouteImport } from './routes/_app.clients.$id.offre'
 import { Route as AppClientsIdRelancesRouteImport } from './routes/_app.clients.$id.relances'
 import { Route as AppClientsIdRendezVousRouteImport } from './routes/_app.clients.$id.rendez-vous'
 import { Route as AppJourneeVisiteIdRouteImport } from './routes/_app.journee.visite.$id'
@@ -134,6 +139,22 @@ const AppClientsIdIndexRoute = AppClientsIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppClientsIdRoute,
 } as any)
+const AppClientsIdCompteRenduRoute = AppClientsIdCompteRenduRouteImport.update({
+  id: '/compte-rendu',
+  path: '/compte-rendu',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
+const AppClientsIdDonneesPubliquesRoute =
+  AppClientsIdDonneesPubliquesRouteImport.update({
+    id: '/donnees-publiques',
+    path: '/donnees-publiques',
+    getParentRoute: () => AppClientsIdRoute,
+  } as any)
+const AppClientsIdFactureRoute = AppClientsIdFactureRouteImport.update({
+  id: '/facture',
+  path: '/facture',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
 const AppClientsIdHistoriqueRoute = AppClientsIdHistoriqueRouteImport.update({
   id: '/historique',
   path: '/historique',
@@ -145,6 +166,16 @@ const AppClientsIdInformationsRoute =
     path: '/informations',
     getParentRoute: () => AppClientsIdRoute,
   } as any)
+const AppClientsIdMailRoute = AppClientsIdMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
+const AppClientsIdOffreRoute = AppClientsIdOffreRouteImport.update({
+  id: '/offre',
+  path: '/offre',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
 const AppClientsIdRelancesRoute = AppClientsIdRelancesRouteImport.update({
   id: '/relances',
   path: '/relances',
@@ -180,8 +211,13 @@ export interface FileRoutesByFullPath {
   '/journee/zone': typeof AppJourneeZoneRoute
   '/clients/': typeof AppClientsIndexRoute
   '/journee/': typeof AppJourneeIndexRoute
+  '/clients/$id/compte-rendu': typeof AppClientsIdCompteRenduRoute
+  '/clients/$id/donnees-publiques': typeof AppClientsIdDonneesPubliquesRoute
+  '/clients/$id/facture': typeof AppClientsIdFactureRoute
   '/clients/$id/historique': typeof AppClientsIdHistoriqueRoute
   '/clients/$id/informations': typeof AppClientsIdInformationsRoute
+  '/clients/$id/mail': typeof AppClientsIdMailRoute
+  '/clients/$id/offre': typeof AppClientsIdOffreRoute
   '/clients/$id/relances': typeof AppClientsIdRelancesRoute
   '/clients/$id/rendez-vous': typeof AppClientsIdRendezVousRoute
   '/journee/visite/$id': typeof AppJourneeVisiteIdRoute
@@ -203,8 +239,13 @@ export interface FileRoutesByTo {
   '/journee/zone': typeof AppJourneeZoneRoute
   '/clients': typeof AppClientsIndexRoute
   '/journee': typeof AppJourneeIndexRoute
+  '/clients/$id/compte-rendu': typeof AppClientsIdCompteRenduRoute
+  '/clients/$id/donnees-publiques': typeof AppClientsIdDonneesPubliquesRoute
+  '/clients/$id/facture': typeof AppClientsIdFactureRoute
   '/clients/$id/historique': typeof AppClientsIdHistoriqueRoute
   '/clients/$id/informations': typeof AppClientsIdInformationsRoute
+  '/clients/$id/mail': typeof AppClientsIdMailRoute
+  '/clients/$id/offre': typeof AppClientsIdOffreRoute
   '/clients/$id/relances': typeof AppClientsIdRelancesRoute
   '/clients/$id/rendez-vous': typeof AppClientsIdRendezVousRoute
   '/journee/visite/$id': typeof AppJourneeVisiteIdRoute
@@ -231,8 +272,13 @@ export interface FileRoutesById {
   '/_app/journee/zone': typeof AppJourneeZoneRoute
   '/_app/clients/': typeof AppClientsIndexRoute
   '/_app/journee/': typeof AppJourneeIndexRoute
+  '/_app/clients/$id/compte-rendu': typeof AppClientsIdCompteRenduRoute
+  '/_app/clients/$id/donnees-publiques': typeof AppClientsIdDonneesPubliquesRoute
+  '/_app/clients/$id/facture': typeof AppClientsIdFactureRoute
   '/_app/clients/$id/historique': typeof AppClientsIdHistoriqueRoute
   '/_app/clients/$id/informations': typeof AppClientsIdInformationsRoute
+  '/_app/clients/$id/mail': typeof AppClientsIdMailRoute
+  '/_app/clients/$id/offre': typeof AppClientsIdOffreRoute
   '/_app/clients/$id/relances': typeof AppClientsIdRelancesRoute
   '/_app/clients/$id/rendez-vous': typeof AppClientsIdRendezVousRoute
   '/_app/journee/visite/$id': typeof AppJourneeVisiteIdRoute
@@ -259,8 +305,13 @@ export interface FileRouteTypes {
     | '/journee/zone'
     | '/clients/'
     | '/journee/'
+    | '/clients/$id/compte-rendu'
+    | '/clients/$id/donnees-publiques'
+    | '/clients/$id/facture'
     | '/clients/$id/historique'
     | '/clients/$id/informations'
+    | '/clients/$id/mail'
+    | '/clients/$id/offre'
     | '/clients/$id/relances'
     | '/clients/$id/rendez-vous'
     | '/journee/visite/$id'
@@ -282,8 +333,13 @@ export interface FileRouteTypes {
     | '/journee/zone'
     | '/clients'
     | '/journee'
+    | '/clients/$id/compte-rendu'
+    | '/clients/$id/donnees-publiques'
+    | '/clients/$id/facture'
     | '/clients/$id/historique'
     | '/clients/$id/informations'
+    | '/clients/$id/mail'
+    | '/clients/$id/offre'
     | '/clients/$id/relances'
     | '/clients/$id/rendez-vous'
     | '/journee/visite/$id'
@@ -309,8 +365,13 @@ export interface FileRouteTypes {
     | '/_app/journee/zone'
     | '/_app/clients/'
     | '/_app/journee/'
+    | '/_app/clients/$id/compte-rendu'
+    | '/_app/clients/$id/donnees-publiques'
+    | '/_app/clients/$id/facture'
     | '/_app/clients/$id/historique'
     | '/_app/clients/$id/informations'
+    | '/_app/clients/$id/mail'
+    | '/_app/clients/$id/offre'
     | '/_app/clients/$id/relances'
     | '/_app/clients/$id/rendez-vous'
     | '/_app/journee/visite/$id'
@@ -468,6 +529,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClientsIdIndexRouteImport
       parentRoute: typeof AppClientsIdRoute
     }
+    '/_app/clients/$id/compte-rendu': {
+      id: '/_app/clients/$id/compte-rendu'
+      path: '/compte-rendu'
+      fullPath: '/clients/$id/compte-rendu'
+      preLoaderRoute: typeof AppClientsIdCompteRenduRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/donnees-publiques': {
+      id: '/_app/clients/$id/donnees-publiques'
+      path: '/donnees-publiques'
+      fullPath: '/clients/$id/donnees-publiques'
+      preLoaderRoute: typeof AppClientsIdDonneesPubliquesRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/facture': {
+      id: '/_app/clients/$id/facture'
+      path: '/facture'
+      fullPath: '/clients/$id/facture'
+      preLoaderRoute: typeof AppClientsIdFactureRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
     '/_app/clients/$id/historique': {
       id: '/_app/clients/$id/historique'
       path: '/historique'
@@ -480,6 +562,20 @@ declare module '@tanstack/react-router' {
       path: '/informations'
       fullPath: '/clients/$id/informations'
       preLoaderRoute: typeof AppClientsIdInformationsRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/mail': {
+      id: '/_app/clients/$id/mail'
+      path: '/mail'
+      fullPath: '/clients/$id/mail'
+      preLoaderRoute: typeof AppClientsIdMailRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/offre': {
+      id: '/_app/clients/$id/offre'
+      path: '/offre'
+      fullPath: '/clients/$id/offre'
+      preLoaderRoute: typeof AppClientsIdOffreRouteImport
       parentRoute: typeof AppClientsIdRoute
     }
     '/_app/clients/$id/relances': {
@@ -507,16 +603,26 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppClientsIdRouteChildren {
+  AppClientsIdCompteRenduRoute: typeof AppClientsIdCompteRenduRoute
+  AppClientsIdDonneesPubliquesRoute: typeof AppClientsIdDonneesPubliquesRoute
+  AppClientsIdFactureRoute: typeof AppClientsIdFactureRoute
   AppClientsIdHistoriqueRoute: typeof AppClientsIdHistoriqueRoute
   AppClientsIdInformationsRoute: typeof AppClientsIdInformationsRoute
+  AppClientsIdMailRoute: typeof AppClientsIdMailRoute
+  AppClientsIdOffreRoute: typeof AppClientsIdOffreRoute
   AppClientsIdRelancesRoute: typeof AppClientsIdRelancesRoute
   AppClientsIdRendezVousRoute: typeof AppClientsIdRendezVousRoute
   AppClientsIdIndexRoute: typeof AppClientsIdIndexRoute
 }
 
 const AppClientsIdRouteChildren: AppClientsIdRouteChildren = {
+  AppClientsIdCompteRenduRoute: AppClientsIdCompteRenduRoute,
+  AppClientsIdDonneesPubliquesRoute: AppClientsIdDonneesPubliquesRoute,
+  AppClientsIdFactureRoute: AppClientsIdFactureRoute,
   AppClientsIdHistoriqueRoute: AppClientsIdHistoriqueRoute,
   AppClientsIdInformationsRoute: AppClientsIdInformationsRoute,
+  AppClientsIdMailRoute: AppClientsIdMailRoute,
+  AppClientsIdOffreRoute: AppClientsIdOffreRoute,
   AppClientsIdRelancesRoute: AppClientsIdRelancesRoute,
   AppClientsIdRendezVousRoute: AppClientsIdRendezVousRoute,
   AppClientsIdIndexRoute: AppClientsIdIndexRoute,

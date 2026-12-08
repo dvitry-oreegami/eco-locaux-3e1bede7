@@ -1,9 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { eur, peutAgir, useFiche, useScoring } from "@/lib/fiche";
+import { eur, peutAgir, useArguments, useFiche, useScoring } from "@/lib/fiche";
 
 export const Route = createFileRoute("/_app/clients/$id/")({
   component: Page,
@@ -33,46 +31,7 @@ function Page() {
   const sc = useScoring(pid).data;
   const metierId = f?.metier_id ?? null;
 
-  const args = useQuery({
-    queryKey: ["fiche-arguments", metierId],
-    enabled: metierId != null,
-    queryFn: async (): Promise<Argument[]> => {
-      const [liens, tous] = await Promise.all([
-        supabase
-          .from("arguments_metiers")
-          .select("argument_code,avertissement")
-          .eq("metier_id", metierId as number),
-        supabase
-          .from("arguments_commerciaux")
-          .select("code,libelle,statut,tous_metiers,actif,ordre")
-          .eq("actif", true)
-          .order("ordre"),
-      ]);
-      if (liens.error) throw new Error(liens.error.message);
-      if (tous.error) throw new Error(tous.error.message);
-      const av = new Map<string, string | null>();
-      for (const l of (liens.data ?? []) as {
-        argument_code: string;
-        avertissement: string | null;
-      }[])
-        av.set(l.argument_code, l.avertissement);
-      return (
-        (tous.data ?? []) as {
-          code: string;
-          libelle: string | null;
-          statut: string | null;
-          tous_metiers: boolean | null;
-        }[]
-      )
-        .filter((a) => a.tous_metiers || av.has(a.code))
-        .map((a) => ({
-          code: a.code,
-          libelle: a.libelle,
-          statut: a.statut,
-          avertissement: av.get(a.code) ?? null,
-        }));
-    },
-  });
+  const args = useArguments(metierId);
 
   if (!f) return null;
   const agir = peutAgir(profil?.role);
@@ -191,7 +150,7 @@ function Page() {
             </Link>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Compte rendu détaillé et préparation de l'offre : lot 3b.
+            Compte rendu, offre, mail et facture : onglets de la fiche.
           </p>
         </section>
       )}

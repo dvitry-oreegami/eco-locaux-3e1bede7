@@ -15,14 +15,14 @@ export const Route = createFileRoute("/_app/clients/$id")({
 const ONGLETS: { to: string; label: string; pret: boolean }[] = [
   { to: "", label: "Vue d'ensemble", pret: true },
   { to: "/informations", label: "Informations", pret: true },
-  { to: "/compte-rendu", label: "Compte rendu", pret: false },
+  { to: "/compte-rendu", label: "Compte rendu", pret: true },
   { to: "/relances", label: "Relances", pret: true },
   { to: "/rendez-vous", label: "Rendez-vous", pret: true },
-  { to: "/offre", label: "Offre", pret: false },
-  { to: "/mail", label: "Mail", pret: false },
-  { to: "/facture", label: "Facture", pret: false },
+  { to: "/offre", label: "Offre", pret: true },
+  { to: "/mail", label: "Mail", pret: true },
+  { to: "/facture", label: "Facture", pret: true },
   { to: "/historique", label: "Historique", pret: true },
-  { to: "/donnees-publiques", label: "Données publiques", pret: false },
+  { to: "/donnees-publiques", label: "Données publiques", pret: true },
 ];
 
 function Page() {
