@@ -4,7 +4,7 @@ export type MenuItem = { to: string; label: string };
 
 const JOURNEE = { to: "/journee", label: "Ma journée" };
 const CLIENTS = { to: "/clients", label: "Mes clients" };
-const ZONES = { to: "/zones", label: "Zones" };
+const COMMERCIAUX = { to: "/zones", label: "Commerciaux" };
 const PILOTAGE = { to: "/pilotage", label: "Pilotage" };
 const OFFRES = { to: "/offres", label: "Offres" };
 
@@ -15,9 +15,9 @@ export function menuPourRole(role: string | null | undefined): MenuItem[] {
     case "Commercial":
       return [JOURNEE, CLIENTS];
     case "Manager":
-      return [CLIENTS, ZONES, PILOTAGE];
+      return [PILOTAGE, CLIENTS, COMMERCIAUX];
     case "Maintenance":
-      return [JOURNEE, CLIENTS, ZONES, PILOTAGE];
+      return [PILOTAGE, JOURNEE, CLIENTS, COMMERCIAUX];
     case "Consultant":
       return [OFFRES];
     default:
