@@ -14,8 +14,8 @@ export function Shell({
   children,
 }: {
   titre: string;
-  sousTitre?: string;
-  action?: ReactNode;
+  sousTitre?: string | undefined;
+  action?: ReactNode | undefined;
   children: ReactNode;
 }) {
   const { profil, deconnecter } = useAuth();

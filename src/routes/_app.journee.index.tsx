@@ -1,0 +1,159 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { Shell } from "@/components/eco/Shell";
+import { buttonVariants } from "@/components/ui/button";
+import { joursOuvresRestants, jourCourt, moisEnLettres } from "@/lib/dates";
+import { useJournee } from "@/lib/journee";
+
+export const Route = createFileRoute("/_app/journee/")({
+  head: () => ({ meta: [{ title: "Ma journée · Eco-Locaux" }] }),
+  component: Page,
+});
+
+function Carte({ titre, children }: { titre: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-lg border bg-white p-5">
+      <h2 className="mb-3 text-lg">{titre}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Page() {
+  const { data, isLoading, error } = useJournee();
+
+  const action = (
+    <Link to="/journee/tournee" className={buttonVariants()}>
+      Construire ma tournée
+    </Link>
+  );
+
+  if (isLoading) {
+    return (
+      <Shell titre="Ma journée" action={action}>
+        <p className="text-sm text-muted-foreground">Chargement…</p>
+      </Shell>
+    );
+  }
+  if (error || !data) {
+    return (
+      <Shell titre="Ma journée" action={action}>
+        <p className="text-sm text-destructive">
+          Impossible de charger votre journée. Rechargez la page ; si cela continue, prévenez la
+          direction.
+        </p>
+      </Shell>
+    );
+  }
+
+  const reste = data.objectifMois == null ? null : Math.max(0, data.objectifMois - data.vusMois);
+  const jours = joursOuvresRestants(data.jour);
+  const rythme = reste == null ? null : Math.ceil(reste / Math.max(1, jours));
+
+  return (
+    <Shell
+      titre="Ma journée"
+      sousTitre="Votre prospection, vos demandes et votre tournée du jour."
+      action={action}
+    >
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Carte titre={`Ma prospection : ${moisEnLettres(data.jour)}`}>
+          {data.objectifMois == null ? (
+            <p className="text-sm text-muted-foreground">
+              Aucun objectif fixé pour ce mois par la direction. Vos visites comptées :{" "}
+              {data.vusMois}.
+            </p>
+          ) : (
+            <dl className="grid grid-cols-3 gap-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Vus</dt>
+                <dd className="font-display text-2xl font-bold text-vert">
+                  {data.vusMois}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {" "}
+                    sur {data.objectifMois}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Reste</dt>
+                <dd className="font-display text-2xl font-bold text-vert">{reste} commerces</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Rythme indicatif</dt>
+                <dd className="font-display text-2xl font-bold text-vert">
+                  {rythme} par jour ouvré
+                </dd>
+              </div>
+            </dl>
+          )}
+          <p className="mt-3 text-sm">
+            Visites du jour : <strong>{data.vusJour}</strong>
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Comptent : Reçu, Repassez, Refus. Ne comptent pas : Absent, Interrompue. L'objectif est
+            fixé au mois par la direction. Le rythme ne retire pas les jours fériés.
+          </p>
+        </Carte>
+
+        <Carte titre="Demandes reçues">
+          {data.demandes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Aucune demande à traiter.</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {data.demandes.map((d) => (
+                <li key={d.id} className="py-2">
+                  <div className="font-semibold">{d.enseigne ?? "Commerce sans nom"}</div>
+                  <div className="text-muted-foreground">
+                    {[d.metier, d.commune_saisie].filter(Boolean).join(" · ")}
+                    {d.recue_le ? ` · reçue ${jourCourt(d.recue_le)}` : ""}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Carte>
+
+        <Carte titre="Ma tournée du jour">
+          {data.etapes.length === 0 ? (
+            <>
+              <p className="mb-3 text-sm text-muted-foreground">
+                Aucune tournée validée aujourd'hui.
+              </p>
+              <Link to="/journee/tournee" className={buttonVariants()}>
+                Construire ma tournée
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="mb-3 text-sm">
+                {data.etapes.length} commerce{data.etapes.length > 1 ? "s" : ""} prévu
+                {data.etapes.length > 1 ? "s" : ""} aujourd'hui.
+              </p>
+              <Link to="/journee/du-jour" className={buttonVariants()}>
+                Voir ma tournée
+              </Link>
+            </>
+          )}
+        </Carte>
+
+        <Carte titre="Actions du jour">
+          {data.actions.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Rien à faire aujourd'hui ni en retard.</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {data.actions.map((a) => (
+                <li key={a.id} className="flex items-baseline justify-between gap-3 py-2">
+                  <span>{a.action ?? a.type}</span>
+                  <span className="whitespace-nowrap text-xs text-muted-foreground">
+                    {a.type}
+                    {a.date_action ? ` · ${jourCourt(a.date_action)}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Carte>
+      </div>
+    </Shell>
+  );
+}
