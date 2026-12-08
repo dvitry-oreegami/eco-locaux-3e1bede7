@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Shell } from "@/components/eco/Shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,42 @@ function Page() {
   const [nombre, setNombre] = useState("");
   const [erreur, setErreur] = useState("");
   const [occupe, setOccupe] = useState(false);
+
+  // Tournée déjà validée aujourd'hui : on la recharge pour pouvoir ajouter ou retirer un commerce
+  // sans tout reconstruire.
+  const existante = useQuery({
+    queryKey: ["tournee-existante", moi, jour],
+    enabled: moi != null,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tournee_etapes")
+        .select("prospect_id,ordre,prospects(enseigne,adresse)")
+        .eq("commercial_id", moi as number)
+        .eq("jour", jour)
+        .order("ordre");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as unknown as {
+        prospect_id: number;
+        ordre: number;
+        prospects: { enseigne: string | null; adresse: string | null } | null;
+      }[];
+    },
+  });
+  const rechargee = useRef(false);
+  useEffect(() => {
+    if (rechargee.current || !existante.isSuccess) return;
+    rechargee.current = true;
+    setChoix(
+      existante.data.map((e) => ({
+        id: e.prospect_id,
+        enseigne: e.prospects?.enseigne ?? null,
+        adresse: e.prospects?.adresse ?? null,
+        statut: null,
+        score: null,
+        classe: null,
+      })),
+    );
+  }, [existante.isSuccess, existante.data]);
 
   const demandees = useQuery({
     queryKey: ["visites-demandees", moi, jour],
@@ -95,9 +131,19 @@ function Page() {
   }
 
   async function valider() {
-    if (choix.length === 0) return;
     setErreur("");
     setOccupe(true);
+    if (choix.length === 0) {
+      const { error: e0 } = await supabase
+        .from("tournee_etapes")
+        .delete()
+        .eq("commercial_id", moi as number)
+        .eq("jour", jour);
+      setOccupe(false);
+      if (e0) return setErreur("Validation impossible : " + e0.message);
+      await qc.invalidateQueries({ queryKey: ["journee"] });
+      return void nav({ to: "/journee/du-jour" });
+    }
     const lignes = choix.map((c, i) => ({
       commercial_id: moi as number,
       jour,
@@ -125,6 +171,7 @@ function Page() {
         "Tournée enregistrée, mais l'ancienne n'a pas pu être nettoyée : " + e2.message,
       );
     await qc.invalidateQueries({ queryKey: ["journee"] });
+    await qc.invalidateQueries({ queryKey: ["tournee-existante"] });
     void nav({ to: "/journee/du-jour" });
   }
 
@@ -133,9 +180,12 @@ function Page() {
   return (
     <Shell
       titre="Construire ma tournée"
-      sousTitre="Choisissez les commerces à visiter, du plus fort score au plus faible."
+      sousTitre="Ajoutez ou retirez des commerces : ceux déjà dans votre tournée du jour sont conservés."
       action={
-        <Button onClick={() => void valider()} disabled={occupe || choix.length === 0}>
+        <Button
+          onClick={() => void valider()}
+          disabled={occupe || (choix.length === 0 && !(existante.data ?? []).length)}
+        >
           Valider ma tournée
         </Button>
       }
@@ -233,11 +283,41 @@ function Page() {
             </p>
             <ol className="space-y-1 text-sm">
               {choix.map((c, i) => (
-                <li key={c.id}>
-                  {i + 1}. {c.enseigne ?? "Sans nom"}
+                <li key={c.id} className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate">
+                    {i + 1}. {c.enseigne ?? "Sans nom"}
+                  </span>
+                  <Button size="sm" variant="outline" onClick={() => basculer(c)}>
+                    Retirer
+                  </Button>
                 </li>
               ))}
             </ol>
+            {choix.length === 0 && (
+              <p className="text-sm text-muted-foreground">Aucun commerce dans la sélection.</p>
+            )}
+            <p className="mt-3 text-xs text-muted-foreground">
+              Pour ajouter un commerce absent de la liste, cherchez-le par nom ou adresse.
+            </p>
+            {!maintenance && nb != null && (
+              <form onSubmit={(e) => void fixerNombre(e)} className="mt-4 border-t pt-3">
+                <Label htmlFor="nb2" className="text-sm">
+                  Modifier le nombre de visites du jour (actuellement {nb})
+                </Label>
+                <div className="mt-2 flex gap-2">
+                  <Input
+                    id="nb2"
+                    inputMode="numeric"
+                    placeholder={`1 à ${MAX}`}
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                  />
+                  <Button type="submit" variant="outline">
+                    Changer
+                  </Button>
+                </div>
+              </form>
+            )}
           </aside>
         </div>
       )}
