@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { dateFr, STATUTS_SUIVIS } from "@/lib/fiche";
+import { dateFr, STATUTS, STATUTS_SUIVIS } from "@/lib/fiche";
 
 export const Route = createFileRoute("/_app/clients/")({
   head: () => ({ meta: [{ title: "Mes clients · Eco-Locaux" }] }),
@@ -26,7 +26,7 @@ type Ligne = {
 function Page() {
   const { profil } = useAuth();
   const [recherche, setRecherche] = useState("");
-  const [tri, setTri] = useState<"echeance" | "score" | "nom">("echeance");
+  const [tri, setTri] = useState<"echeance" | "score" | "nom" | "metier" | "commune" | "statut">("echeance");
   const [tous, setTous] = useState(false);
 
   const donnees = useQuery({
@@ -87,6 +87,17 @@ function Page() {
       );
     });
     liste.sort((a, b) => {
+      const cmp = (x: string | null | undefined, y: string | null | undefined) =>
+        (x ?? "￿").localeCompare(y ?? "￿", "fr");
+      if (tri === "metier")
+        return cmp(a.metiers?.metier, b.metiers?.metier) || cmp(a.enseigne, b.enseigne);
+      if (tri === "commune")
+        return cmp(a.communes?.commune, b.communes?.commune) || cmp(a.enseigne, b.enseigne);
+      if (tri === "statut") {
+        const ia = STATUTS.indexOf((a.statut ?? "") as (typeof STATUTS)[number]);
+        const ib = STATUTS.indexOf((b.statut ?? "") as (typeof STATUTS)[number]);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || cmp(a.enseigne, b.enseigne);
+      }
       if (tri === "nom") return (a.enseigne ?? "").localeCompare(b.enseigne ?? "", "fr");
       if (tri === "score") return (d.score.get(b.id) ?? -1) - (d.score.get(a.id) ?? -1);
       const ea = d.echeance.get(a.id) ?? "9999";
@@ -130,6 +141,9 @@ function Page() {
             <option value="echeance">Prochaine relance ou rendez-vous</option>
             <option value="score">Score</option>
             <option value="nom">Nom</option>
+            <option value="metier">Métier</option>
+            <option value="commune">Commune</option>
+            <option value="statut">Statut</option>
           </select>
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm">
