@@ -10,33 +10,157 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AttenteRouteImport } from './routes/attente'
+import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as InscriptionRouteImport } from './routes/inscription'
+import { Route as MotDePasseRouteImport } from './routes/mot-de-passe'
+import { Route as AppClientsRouteImport } from './routes/_app.clients'
+import { Route as AppJourneeRouteImport } from './routes/_app.journee'
+import { Route as AppOffresRouteImport } from './routes/_app.offres'
+import { Route as AppPilotageRouteImport } from './routes/_app.pilotage'
+import { Route as AppZonesRouteImport } from './routes/_app.zones'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AttenteRoute = AttenteRouteImport.update({
+  id: '/attente',
+  path: '/attente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnexionRoute = ConnexionRouteImport.update({
+  id: '/connexion',
+  path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InscriptionRoute = InscriptionRouteImport.update({
+  id: '/inscription',
+  path: '/inscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MotDePasseRoute = MotDePasseRouteImport.update({
+  id: '/mot-de-passe',
+  path: '/mot-de-passe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppClientsRoute = AppClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJourneeRoute = AppJourneeRouteImport.update({
+  id: '/journee',
+  path: '/journee',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOffresRoute = AppOffresRouteImport.update({
+  id: '/offres',
+  path: '/offres',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPilotageRoute = AppPilotageRouteImport.update({
+  id: '/pilotage',
+  path: '/pilotage',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppZonesRoute = AppZonesRouteImport.update({
+  id: '/zones',
+  path: '/zones',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/attente': typeof AttenteRoute
+  '/connexion': typeof ConnexionRoute
+  '/inscription': typeof InscriptionRoute
+  '/mot-de-passe': typeof MotDePasseRoute
+  '/clients': typeof AppClientsRoute
+  '/journee': typeof AppJourneeRoute
+  '/offres': typeof AppOffresRoute
+  '/pilotage': typeof AppPilotageRoute
+  '/zones': typeof AppZonesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/attente': typeof AttenteRoute
+  '/connexion': typeof ConnexionRoute
+  '/inscription': typeof InscriptionRoute
+  '/mot-de-passe': typeof MotDePasseRoute
+  '/clients': typeof AppClientsRoute
+  '/journee': typeof AppJourneeRoute
+  '/offres': typeof AppOffresRoute
+  '/pilotage': typeof AppPilotageRoute
+  '/zones': typeof AppZonesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/attente': typeof AttenteRoute
+  '/connexion': typeof ConnexionRoute
+  '/inscription': typeof InscriptionRoute
+  '/mot-de-passe': typeof MotDePasseRoute
+  '/_app/clients': typeof AppClientsRoute
+  '/_app/journee': typeof AppJourneeRoute
+  '/_app/offres': typeof AppOffresRoute
+  '/_app/pilotage': typeof AppPilotageRoute
+  '/_app/zones': typeof AppZonesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/attente'
+    | '/connexion'
+    | '/inscription'
+    | '/mot-de-passe'
+    | '/clients'
+    | '/journee'
+    | '/offres'
+    | '/pilotage'
+    | '/zones'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/attente'
+    | '/connexion'
+    | '/inscription'
+    | '/mot-de-passe'
+    | '/clients'
+    | '/journee'
+    | '/offres'
+    | '/pilotage'
+    | '/zones'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/attente'
+    | '/connexion'
+    | '/inscription'
+    | '/mot-de-passe'
+    | '/_app/clients'
+    | '/_app/journee'
+    | '/_app/offres'
+    | '/_app/pilotage'
+    | '/_app/zones'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  AttenteRoute: typeof AttenteRoute
+  ConnexionRoute: typeof ConnexionRoute
+  InscriptionRoute: typeof InscriptionRoute
+  MotDePasseRoute: typeof MotDePasseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +172,104 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/attente': {
+      id: '/attente'
+      path: '/attente'
+      fullPath: '/attente'
+      preLoaderRoute: typeof AttenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connexion': {
+      id: '/connexion'
+      path: '/connexion'
+      fullPath: '/connexion'
+      preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inscription': {
+      id: '/inscription'
+      path: '/inscription'
+      fullPath: '/inscription'
+      preLoaderRoute: typeof InscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mot-de-passe': {
+      id: '/mot-de-passe'
+      path: '/mot-de-passe'
+      fullPath: '/mot-de-passe'
+      preLoaderRoute: typeof MotDePasseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/clients': {
+      id: '/_app/clients'
+      path: '/clients'
+      fullPath: '/clients'
+      preLoaderRoute: typeof AppClientsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/journee': {
+      id: '/_app/journee'
+      path: '/journee'
+      fullPath: '/journee'
+      preLoaderRoute: typeof AppJourneeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/offres': {
+      id: '/_app/offres'
+      path: '/offres'
+      fullPath: '/offres'
+      preLoaderRoute: typeof AppOffresRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pilotage': {
+      id: '/_app/pilotage'
+      path: '/pilotage'
+      fullPath: '/pilotage'
+      preLoaderRoute: typeof AppPilotageRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/zones': {
+      id: '/_app/zones'
+      path: '/zones'
+      fullPath: '/zones'
+      preLoaderRoute: typeof AppZonesRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppClientsRoute: typeof AppClientsRoute
+  AppJourneeRoute: typeof AppJourneeRoute
+  AppOffresRoute: typeof AppOffresRoute
+  AppPilotageRoute: typeof AppPilotageRoute
+  AppZonesRoute: typeof AppZonesRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppClientsRoute: AppClientsRoute,
+  AppJourneeRoute: AppJourneeRoute,
+  AppOffresRoute: AppOffresRoute,
+  AppPilotageRoute: AppPilotageRoute,
+  AppZonesRoute: AppZonesRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  AttenteRoute: AttenteRoute,
+  ConnexionRoute: ConnexionRoute,
+  InscriptionRoute: InscriptionRoute,
+  MotDePasseRoute: MotDePasseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
