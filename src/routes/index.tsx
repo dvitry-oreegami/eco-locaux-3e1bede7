@@ -4,59 +4,78 @@ import { useState } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Eco Locaux — Producteurs et commerces locaux" },
-      { name: "description", content: "Trouvez les producteurs et commerces locaux et durables près de chez vous." },
+      { title: "Eco Locaux — Trouvez vos prochains prospects" },
+      { name: "description", content: "Outil de prospection pour commerciaux : trouvez les entreprises à contacter près de chez vous." },
     ],
   }),
   component: Index,
 });
 
-const producers = [
-  { name: "Ferme des Tilleuls", type: "Légumes", city: "Lyon", desc: "Légumes bio de saison, cueillis le matin." },
-  { name: "Fromagerie Belle Prairie", type: "Fromages", city: "Annecy", desc: "Tommes et reblochons au lait cru." },
-  { name: "Le Fournil du Coin", type: "Boulangerie", city: "Grenoble", desc: "Pains au levain, farines locales." },
-  { name: "Miellerie des Coteaux", type: "Miel", city: "Valence", desc: "Miels de lavande et d'acacia." },
-  { name: "Verger Saint-Jean", type: "Fruits", city: "Lyon", desc: "Pommes, poires et jus pressés." },
-  { name: "Atelier Zéro Déchet", type: "Épicerie", city: "Grenoble", desc: "Vrac, savons et produits d'entretien." },
+type Prospect = { company: string; sector: string; city: string; size: string; contact: string; role: string };
+
+const prospects: Prospect[] = [
+  { company: "Ferme des Tilleuls", sector: "Agriculture", city: "Lyon", size: "10-50", contact: "Claire Martin", role: "Gérante" },
+  { company: "Boulangeries Dupré", sector: "Alimentation", city: "Grenoble", size: "50-200", contact: "Paul Dupré", role: "Directeur" },
+  { company: "Atelier Zéro Déchet", sector: "Commerce", city: "Grenoble", size: "1-10", contact: "Inès Roux", role: "Fondatrice" },
+  { company: "Hôtel Les Cimes", sector: "Hôtellerie", city: "Annecy", size: "10-50", contact: "Marc Blanc", role: "Directeur général" },
+  { company: "Transports Rhône Vert", sector: "Logistique", city: "Lyon", size: "50-200", contact: "Sophie Lenoir", role: "Responsable achats" },
+  { company: "Clinique Belledonne", sector: "Santé", city: "Grenoble", size: "200+", contact: "Julien Faure", role: "Directeur administratif" },
+  { company: "Brasserie du Vieux Port", sector: "Restauration", city: "Valence", size: "10-50", contact: "Amélie Petit", role: "Gérante" },
+  { company: "Menuiserie Arnaud", sector: "Artisanat", city: "Annecy", size: "1-10", contact: "Luc Arnaud", role: "Artisan" },
 ];
+
+const uniq = (k: keyof Prospect) => [...new Set(prospects.map((p) => p[k]))].sort();
 
 function Index() {
   const [q, setQ] = useState("");
-  const list = producers.filter((p) =>
-    (p.name + p.type + p.city).toLowerCase().includes(q.toLowerCase()),
+  const [sector, setSector] = useState("");
+  const [city, setCity] = useState("");
+  const list = prospects.filter(
+    (p) =>
+      (!sector || p.sector === sector) &&
+      (!city || p.city === city) &&
+      (p.company + p.contact + p.role).toLowerCase().includes(q.toLowerCase()),
   );
+  const select = "rounded-full border border-input bg-card px-4 py-3";
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <span className="font-display text-2xl">Eco Locaux</span>
-        <a href="#annuaire" className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground">Explorer</a>
+        <span className="text-sm text-muted-foreground">Prospection locale</span>
       </header>
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <p className="text-sm uppercase tracking-widest text-primary">Consommer près de chez soi</p>
-        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-tight sm:text-6xl">Le meilleur de votre région, à deux pas de chez vous.</h1>
-        <p className="mt-6 max-w-xl text-lg text-muted-foreground">Découvrez les producteurs, artisans et commerces engagés de votre territoire.</p>
+      <section className="mx-auto max-w-6xl px-6 py-14">
+        <p className="text-sm uppercase tracking-widest text-primary">Pour les commerciaux</p>
+        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-tight sm:text-6xl">Trouvez vos prochains clients, près de chez vous.</h1>
+        <p className="mt-6 max-w-xl text-lg text-muted-foreground">Filtrez les entreprises par secteur et par ville, et identifiez la bonne personne à contacter.</p>
       </section>
-      <section id="annuaire" className="mx-auto max-w-6xl px-6 pb-24">
-        <input
-          aria-label="Rechercher"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher un produit, une ville…"
-          className="w-full rounded-full border border-input bg-card px-6 py-4 outline-hidden focus:ring-2 focus:ring-ring"
-        />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-6 pb-24">
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+          <input aria-label="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Entreprise, contact, fonction…" className="rounded-full border border-input bg-card px-6 py-3 outline-hidden focus:ring-2 focus:ring-ring" />
+          <select aria-label="Secteur" value={sector} onChange={(e) => setSector(e.target.value)} className={select}>
+            <option value="">Tous les secteurs</option>
+            {uniq("sector").map((s) => <option key={s}>{s}</option>)}
+          </select>
+          <select aria-label="Ville" value={city} onChange={(e) => setCity(e.target.value)} className={select}>
+            <option value="">Toutes les villes</option>
+            {uniq("city").map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </div>
+        <p className="mt-6 text-sm text-muted-foreground">{list.length} prospect(s)</p>
+        <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((p) => (
-            <article key={p.name} className="rounded-2xl border bg-card p-6">
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">{p.type}</span>
-              <h2 className="mt-4 font-display text-2xl">{p.name}</h2>
+            <article key={p.company} className="rounded-2xl border bg-card p-6">
+              <div className="flex gap-2">
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">{p.sector}</span>
+                <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">{p.size} salariés</span>
+              </div>
+              <h2 className="mt-4 font-display text-2xl">{p.company}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{p.city}</p>
-              <p className="mt-3">{p.desc}</p>
+              <p className="mt-4 font-medium">{p.contact}</p>
+              <p className="text-sm text-muted-foreground">{p.role}</p>
             </article>
           ))}
-          {list.length === 0 && <p className="text-muted-foreground">Aucun résultat.</p>}
         </div>
       </section>
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">© Eco Locaux</footer>
     </main>
   );
 }

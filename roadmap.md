@@ -1,1 +1,1 @@
-- [ ] Recherche de prospects (entreprises) pour commerciaux
+- [ ] Données réelles de prospects (en attente : choix d'une source, ex. Apollo)
