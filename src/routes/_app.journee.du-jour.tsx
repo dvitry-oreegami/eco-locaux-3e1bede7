@@ -115,6 +115,13 @@ function Page() {
                       {e.prospects?.adresse ?? "Adresse inconnue"}
                     </div>
                   </div>
+                  <Link
+                    to="/clients/$id"
+                    params={{ id: String(e.prospect_id) }}
+                    className={buttonVariants({ size: "sm", variant: "outline" })}
+                  >
+                    Ouvrir la fiche
+                  </Link>
                   {v ? (
                     <div className="flex items-center gap-3 text-sm">
                       <span className="font-semibold text-vert">Visite validée : {v.issue}</span>
