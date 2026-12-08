@@ -54,3 +54,32 @@ export function jourCourt(iso: string | null | undefined): string {
     timeZone: FUSEAU,
   }).format(new Date(iso));
 }
+
+/** Instant (ISO, UTC) correspondant à une date AAAA-MM-JJ et une heure HH:MM lues à Paris. */
+export function parisVersIso(jour: string, heure: string): string {
+  const [h, m] = heure.split(":").map(Number) as [number, number];
+  const [a, mo, j] = jour.split("-").map(Number) as [number, number, number];
+  const devine = Date.UTC(a, mo - 1, j, h, m);
+  const vu = new Intl.DateTimeFormat("en-GB", {
+    timeZone: FUSEAU,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(devine));
+  const g = (t: string) => Number(vu.find((x) => x.type === t)?.value);
+  const lu = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"));
+  return new Date(devine - (lu - devine)).toISOString();
+}
+
+/** Heure HH:MM d'un instant, vue depuis Paris. */
+export function heureParis(d: Date | string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: FUSEAU,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(typeof d === "string" ? new Date(d) : d);
+}

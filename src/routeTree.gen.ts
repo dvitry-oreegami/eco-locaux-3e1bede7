@@ -20,12 +20,19 @@ import { Route as AppJourneeRouteImport } from './routes/_app.journee'
 import { Route as AppOffresRouteImport } from './routes/_app.offres'
 import { Route as AppPilotageRouteImport } from './routes/_app.pilotage'
 import { Route as AppZonesRouteImport } from './routes/_app.zones'
+import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index'
+import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
 import { Route as AppJourneeIndexRouteImport } from './routes/_app.journee.index'
 import { Route as AppJourneeAjouterRouteImport } from './routes/_app.journee.ajouter'
 import { Route as AppJourneeDemandesRouteImport } from './routes/_app.journee.demandes'
 import { Route as AppJourneeDuJourRouteImport } from './routes/_app.journee.du-jour'
 import { Route as AppJourneeTourneeRouteImport } from './routes/_app.journee.tournee'
 import { Route as AppJourneeZoneRouteImport } from './routes/_app.journee.zone'
+import { Route as AppClientsIdIndexRouteImport } from './routes/_app.clients.$id.index'
+import { Route as AppClientsIdHistoriqueRouteImport } from './routes/_app.clients.$id.historique'
+import { Route as AppClientsIdInformationsRouteImport } from './routes/_app.clients.$id.informations'
+import { Route as AppClientsIdRelancesRouteImport } from './routes/_app.clients.$id.relances'
+import { Route as AppClientsIdRendezVousRouteImport } from './routes/_app.clients.$id.rendez-vous'
 import { Route as AppJourneeVisiteIdRouteImport } from './routes/_app.journee.visite.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,6 +89,16 @@ const AppZonesRoute = AppZonesRouteImport.update({
   path: '/zones',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppClientsRoute,
+} as any)
+const AppClientsIdRoute = AppClientsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppClientsRoute,
+} as any)
 const AppJourneeIndexRoute = AppJourneeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -112,6 +129,32 @@ const AppJourneeZoneRoute = AppJourneeZoneRouteImport.update({
   path: '/zone',
   getParentRoute: () => AppJourneeRoute,
 } as any)
+const AppClientsIdIndexRoute = AppClientsIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
+const AppClientsIdHistoriqueRoute = AppClientsIdHistoriqueRouteImport.update({
+  id: '/historique',
+  path: '/historique',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
+const AppClientsIdInformationsRoute =
+  AppClientsIdInformationsRouteImport.update({
+    id: '/informations',
+    path: '/informations',
+    getParentRoute: () => AppClientsIdRoute,
+  } as any)
+const AppClientsIdRelancesRoute = AppClientsIdRelancesRouteImport.update({
+  id: '/relances',
+  path: '/relances',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
+const AppClientsIdRendezVousRoute = AppClientsIdRendezVousRouteImport.update({
+  id: '/rendez-vous',
+  path: '/rendez-vous',
+  getParentRoute: () => AppClientsIdRoute,
+} as any)
 const AppJourneeVisiteIdRoute = AppJourneeVisiteIdRouteImport.update({
   id: '/visite/$id',
   path: '/visite/$id',
@@ -124,18 +167,25 @@ export interface FileRoutesByFullPath {
   '/connexion': typeof ConnexionRoute
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
-  '/clients': typeof AppClientsRoute
+  '/clients': typeof AppClientsRouteWithChildren
   '/journee': typeof AppJourneeRouteWithChildren
   '/offres': typeof AppOffresRoute
   '/pilotage': typeof AppPilotageRoute
   '/zones': typeof AppZonesRoute
+  '/clients/$id': typeof AppClientsIdRouteWithChildren
   '/journee/ajouter': typeof AppJourneeAjouterRoute
   '/journee/demandes': typeof AppJourneeDemandesRoute
   '/journee/du-jour': typeof AppJourneeDuJourRoute
   '/journee/tournee': typeof AppJourneeTourneeRoute
   '/journee/zone': typeof AppJourneeZoneRoute
+  '/clients/': typeof AppClientsIndexRoute
   '/journee/': typeof AppJourneeIndexRoute
+  '/clients/$id/historique': typeof AppClientsIdHistoriqueRoute
+  '/clients/$id/informations': typeof AppClientsIdInformationsRoute
+  '/clients/$id/relances': typeof AppClientsIdRelancesRoute
+  '/clients/$id/rendez-vous': typeof AppClientsIdRendezVousRoute
   '/journee/visite/$id': typeof AppJourneeVisiteIdRoute
+  '/clients/$id/': typeof AppClientsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -143,7 +193,6 @@ export interface FileRoutesByTo {
   '/connexion': typeof ConnexionRoute
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
-  '/clients': typeof AppClientsRoute
   '/offres': typeof AppOffresRoute
   '/pilotage': typeof AppPilotageRoute
   '/zones': typeof AppZonesRoute
@@ -152,8 +201,14 @@ export interface FileRoutesByTo {
   '/journee/du-jour': typeof AppJourneeDuJourRoute
   '/journee/tournee': typeof AppJourneeTourneeRoute
   '/journee/zone': typeof AppJourneeZoneRoute
+  '/clients': typeof AppClientsIndexRoute
   '/journee': typeof AppJourneeIndexRoute
+  '/clients/$id/historique': typeof AppClientsIdHistoriqueRoute
+  '/clients/$id/informations': typeof AppClientsIdInformationsRoute
+  '/clients/$id/relances': typeof AppClientsIdRelancesRoute
+  '/clients/$id/rendez-vous': typeof AppClientsIdRendezVousRoute
   '/journee/visite/$id': typeof AppJourneeVisiteIdRoute
+  '/clients/$id': typeof AppClientsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -163,18 +218,25 @@ export interface FileRoutesById {
   '/connexion': typeof ConnexionRoute
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
-  '/_app/clients': typeof AppClientsRoute
+  '/_app/clients': typeof AppClientsRouteWithChildren
   '/_app/journee': typeof AppJourneeRouteWithChildren
   '/_app/offres': typeof AppOffresRoute
   '/_app/pilotage': typeof AppPilotageRoute
   '/_app/zones': typeof AppZonesRoute
+  '/_app/clients/$id': typeof AppClientsIdRouteWithChildren
   '/_app/journee/ajouter': typeof AppJourneeAjouterRoute
   '/_app/journee/demandes': typeof AppJourneeDemandesRoute
   '/_app/journee/du-jour': typeof AppJourneeDuJourRoute
   '/_app/journee/tournee': typeof AppJourneeTourneeRoute
   '/_app/journee/zone': typeof AppJourneeZoneRoute
+  '/_app/clients/': typeof AppClientsIndexRoute
   '/_app/journee/': typeof AppJourneeIndexRoute
+  '/_app/clients/$id/historique': typeof AppClientsIdHistoriqueRoute
+  '/_app/clients/$id/informations': typeof AppClientsIdInformationsRoute
+  '/_app/clients/$id/relances': typeof AppClientsIdRelancesRoute
+  '/_app/clients/$id/rendez-vous': typeof AppClientsIdRendezVousRoute
   '/_app/journee/visite/$id': typeof AppJourneeVisiteIdRoute
+  '/_app/clients/$id/': typeof AppClientsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -189,13 +251,20 @@ export interface FileRouteTypes {
     | '/offres'
     | '/pilotage'
     | '/zones'
+    | '/clients/$id'
     | '/journee/ajouter'
     | '/journee/demandes'
     | '/journee/du-jour'
     | '/journee/tournee'
     | '/journee/zone'
+    | '/clients/'
     | '/journee/'
+    | '/clients/$id/historique'
+    | '/clients/$id/informations'
+    | '/clients/$id/relances'
+    | '/clients/$id/rendez-vous'
     | '/journee/visite/$id'
+    | '/clients/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -203,7 +272,6 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/inscription'
     | '/mot-de-passe'
-    | '/clients'
     | '/offres'
     | '/pilotage'
     | '/zones'
@@ -212,8 +280,14 @@ export interface FileRouteTypes {
     | '/journee/du-jour'
     | '/journee/tournee'
     | '/journee/zone'
+    | '/clients'
     | '/journee'
+    | '/clients/$id/historique'
+    | '/clients/$id/informations'
+    | '/clients/$id/relances'
+    | '/clients/$id/rendez-vous'
     | '/journee/visite/$id'
+    | '/clients/$id'
   id:
     | '__root__'
     | '/'
@@ -227,13 +301,20 @@ export interface FileRouteTypes {
     | '/_app/offres'
     | '/_app/pilotage'
     | '/_app/zones'
+    | '/_app/clients/$id'
     | '/_app/journee/ajouter'
     | '/_app/journee/demandes'
     | '/_app/journee/du-jour'
     | '/_app/journee/tournee'
     | '/_app/journee/zone'
+    | '/_app/clients/'
     | '/_app/journee/'
+    | '/_app/clients/$id/historique'
+    | '/_app/clients/$id/informations'
+    | '/_app/clients/$id/relances'
+    | '/_app/clients/$id/rendez-vous'
     | '/_app/journee/visite/$id'
+    | '/_app/clients/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -324,6 +405,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppZonesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/clients/': {
+      id: '/_app/clients/'
+      path: '/'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AppClientsIndexRouteImport
+      parentRoute: typeof AppClientsRoute
+    }
+    '/_app/clients/$id': {
+      id: '/_app/clients/$id'
+      path: '/$id'
+      fullPath: '/clients/$id'
+      preLoaderRoute: typeof AppClientsIdRouteImport
+      parentRoute: typeof AppClientsRoute
+    }
     '/_app/journee/': {
       id: '/_app/journee/'
       path: '/'
@@ -366,6 +461,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJourneeZoneRouteImport
       parentRoute: typeof AppJourneeRoute
     }
+    '/_app/clients/$id/': {
+      id: '/_app/clients/$id/'
+      path: '/'
+      fullPath: '/clients/$id/'
+      preLoaderRoute: typeof AppClientsIdIndexRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/historique': {
+      id: '/_app/clients/$id/historique'
+      path: '/historique'
+      fullPath: '/clients/$id/historique'
+      preLoaderRoute: typeof AppClientsIdHistoriqueRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/informations': {
+      id: '/_app/clients/$id/informations'
+      path: '/informations'
+      fullPath: '/clients/$id/informations'
+      preLoaderRoute: typeof AppClientsIdInformationsRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/relances': {
+      id: '/_app/clients/$id/relances'
+      path: '/relances'
+      fullPath: '/clients/$id/relances'
+      preLoaderRoute: typeof AppClientsIdRelancesRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
+    '/_app/clients/$id/rendez-vous': {
+      id: '/_app/clients/$id/rendez-vous'
+      path: '/rendez-vous'
+      fullPath: '/clients/$id/rendez-vous'
+      preLoaderRoute: typeof AppClientsIdRendezVousRouteImport
+      parentRoute: typeof AppClientsIdRoute
+    }
     '/_app/journee/visite/$id': {
       id: '/_app/journee/visite/$id'
       path: '/visite/$id'
@@ -375,6 +505,40 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AppClientsIdRouteChildren {
+  AppClientsIdHistoriqueRoute: typeof AppClientsIdHistoriqueRoute
+  AppClientsIdInformationsRoute: typeof AppClientsIdInformationsRoute
+  AppClientsIdRelancesRoute: typeof AppClientsIdRelancesRoute
+  AppClientsIdRendezVousRoute: typeof AppClientsIdRendezVousRoute
+  AppClientsIdIndexRoute: typeof AppClientsIdIndexRoute
+}
+
+const AppClientsIdRouteChildren: AppClientsIdRouteChildren = {
+  AppClientsIdHistoriqueRoute: AppClientsIdHistoriqueRoute,
+  AppClientsIdInformationsRoute: AppClientsIdInformationsRoute,
+  AppClientsIdRelancesRoute: AppClientsIdRelancesRoute,
+  AppClientsIdRendezVousRoute: AppClientsIdRendezVousRoute,
+  AppClientsIdIndexRoute: AppClientsIdIndexRoute,
+}
+
+const AppClientsIdRouteWithChildren = AppClientsIdRoute._addFileChildren(
+  AppClientsIdRouteChildren,
+)
+
+interface AppClientsRouteChildren {
+  AppClientsIdRoute: typeof AppClientsIdRouteWithChildren
+  AppClientsIndexRoute: typeof AppClientsIndexRoute
+}
+
+const AppClientsRouteChildren: AppClientsRouteChildren = {
+  AppClientsIdRoute: AppClientsIdRouteWithChildren,
+  AppClientsIndexRoute: AppClientsIndexRoute,
+}
+
+const AppClientsRouteWithChildren = AppClientsRoute._addFileChildren(
+  AppClientsRouteChildren,
+)
 
 interface AppJourneeRouteChildren {
   AppJourneeAjouterRoute: typeof AppJourneeAjouterRoute
@@ -401,7 +565,7 @@ const AppJourneeRouteWithChildren = AppJourneeRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
-  AppClientsRoute: typeof AppClientsRoute
+  AppClientsRoute: typeof AppClientsRouteWithChildren
   AppJourneeRoute: typeof AppJourneeRouteWithChildren
   AppOffresRoute: typeof AppOffresRoute
   AppPilotageRoute: typeof AppPilotageRoute
@@ -409,7 +573,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppClientsRoute: AppClientsRoute,
+  AppClientsRoute: AppClientsRouteWithChildren,
   AppJourneeRoute: AppJourneeRouteWithChildren,
   AppOffresRoute: AppOffresRoute,
   AppPilotageRoute: AppPilotageRoute,
