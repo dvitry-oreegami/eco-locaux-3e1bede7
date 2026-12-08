@@ -1,6 +1,6 @@
 - [x] Lot 0 : charte Eco-Locaux (couleurs, polices, logo), client Supabase, routes de base
 - [x] Lot 1 : connexion, inscription, mot de passe oublié (code par e-mail), attente de validation, menu par rôle
-- [~] Lot 2 : Ma journée : faits 07, 08, 13, 14 ; à faire 09 à 12 (ajout d'un commerce), 15 (ma zone), 16 (demandes reçues)
+- [x] Lot 2 : Ma journée : écrans 07, 08, 10 à 16 faits ; écran 09 (recherche Sirene) en attente : aucune fonction de base pour le nourrir
 - [ ] Lot 3 : Fiche client (écrans 17 à 28)
 - [ ] Lot 4 : Direction (écrans 29 à 41)
 - [ ] Lot 5 : états, page publique, mobile (écrans 42 à 48)

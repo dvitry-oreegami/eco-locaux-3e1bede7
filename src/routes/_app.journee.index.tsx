@@ -22,9 +22,17 @@ function Page() {
   const { data, isLoading, error } = useJournee();
 
   const action = (
-    <Link to="/journee/tournee" className={buttonVariants()}>
-      Construire ma tournée
-    </Link>
+    <div className="flex flex-wrap gap-2">
+      <Link to="/journee/ajouter" className={buttonVariants({ variant: "outline" })}>
+        Ajouter un commerce
+      </Link>
+      <Link to="/journee/zone" className={buttonVariants({ variant: "outline" })}>
+        Ma zone
+      </Link>
+      <Link to="/journee/tournee" className={buttonVariants()}>
+        Construire ma tournée
+      </Link>
+    </div>
   );
 
   if (isLoading) {
@@ -99,17 +107,22 @@ function Page() {
           {data.demandes.length === 0 ? (
             <p className="text-sm text-muted-foreground">Aucune demande à traiter.</p>
           ) : (
-            <ul className="divide-y text-sm">
-              {data.demandes.map((d) => (
-                <li key={d.id} className="py-2">
-                  <div className="font-semibold">{d.enseigne ?? "Commerce sans nom"}</div>
-                  <div className="text-muted-foreground">
-                    {[d.metier, d.commune_saisie].filter(Boolean).join(" · ")}
-                    {d.recue_le ? ` · reçue ${jourCourt(d.recue_le)}` : ""}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="divide-y text-sm">
+                {data.demandes.map((d) => (
+                  <li key={d.id} className="py-2">
+                    <div className="font-semibold">{d.enseigne ?? "Commerce sans nom"}</div>
+                    <div className="text-muted-foreground">
+                      {[d.metier, d.commune_saisie].filter(Boolean).join(" · ")}
+                      {d.recue_le ? ` · reçue ${jourCourt(d.recue_le)}` : ""}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/journee/demandes" className={buttonVariants({ size: "sm" }) + " mt-3"}>
+                Traiter
+              </Link>
+            </>
           )}
         </Carte>
 
