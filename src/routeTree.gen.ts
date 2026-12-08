@@ -28,6 +28,11 @@ import { Route as AppJourneeDemandesRouteImport } from './routes/_app.journee.de
 import { Route as AppJourneeDuJourRouteImport } from './routes/_app.journee.du-jour'
 import { Route as AppJourneeTourneeRouteImport } from './routes/_app.journee.tournee'
 import { Route as AppJourneeZoneRouteImport } from './routes/_app.journee.zone'
+import { Route as AppPilotageIndexRouteImport } from './routes/_app.pilotage.index'
+import { Route as AppPilotageDemandesRouteImport } from './routes/_app.pilotage.demandes'
+import { Route as AppZonesIndexRouteImport } from './routes/_app.zones.index'
+import { Route as AppZonesComptesRouteImport } from './routes/_app.zones.comptes'
+import { Route as AppZonesObjectifsRouteImport } from './routes/_app.zones.objectifs'
 import { Route as AppClientsIdIndexRouteImport } from './routes/_app.clients.$id.index'
 import { Route as AppClientsIdCompteRenduRouteImport } from './routes/_app.clients.$id.compte-rendu'
 import { Route as AppClientsIdDonneesPubliquesRouteImport } from './routes/_app.clients.$id.donnees-publiques'
@@ -134,6 +139,31 @@ const AppJourneeZoneRoute = AppJourneeZoneRouteImport.update({
   path: '/zone',
   getParentRoute: () => AppJourneeRoute,
 } as any)
+const AppPilotageIndexRoute = AppPilotageIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppPilotageRoute,
+} as any)
+const AppPilotageDemandesRoute = AppPilotageDemandesRouteImport.update({
+  id: '/demandes',
+  path: '/demandes',
+  getParentRoute: () => AppPilotageRoute,
+} as any)
+const AppZonesIndexRoute = AppZonesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppZonesRoute,
+} as any)
+const AppZonesComptesRoute = AppZonesComptesRouteImport.update({
+  id: '/comptes',
+  path: '/comptes',
+  getParentRoute: () => AppZonesRoute,
+} as any)
+const AppZonesObjectifsRoute = AppZonesObjectifsRouteImport.update({
+  id: '/objectifs',
+  path: '/objectifs',
+  getParentRoute: () => AppZonesRoute,
+} as any)
 const AppClientsIdIndexRoute = AppClientsIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -201,16 +231,21 @@ export interface FileRoutesByFullPath {
   '/clients': typeof AppClientsRouteWithChildren
   '/journee': typeof AppJourneeRouteWithChildren
   '/offres': typeof AppOffresRoute
-  '/pilotage': typeof AppPilotageRoute
-  '/zones': typeof AppZonesRoute
+  '/pilotage': typeof AppPilotageRouteWithChildren
+  '/zones': typeof AppZonesRouteWithChildren
   '/clients/$id': typeof AppClientsIdRouteWithChildren
   '/journee/ajouter': typeof AppJourneeAjouterRoute
   '/journee/demandes': typeof AppJourneeDemandesRoute
   '/journee/du-jour': typeof AppJourneeDuJourRoute
   '/journee/tournee': typeof AppJourneeTourneeRoute
   '/journee/zone': typeof AppJourneeZoneRoute
+  '/pilotage/demandes': typeof AppPilotageDemandesRoute
+  '/zones/comptes': typeof AppZonesComptesRoute
+  '/zones/objectifs': typeof AppZonesObjectifsRoute
   '/clients/': typeof AppClientsIndexRoute
   '/journee/': typeof AppJourneeIndexRoute
+  '/pilotage/': typeof AppPilotageIndexRoute
+  '/zones/': typeof AppZonesIndexRoute
   '/clients/$id/compte-rendu': typeof AppClientsIdCompteRenduRoute
   '/clients/$id/donnees-publiques': typeof AppClientsIdDonneesPubliquesRoute
   '/clients/$id/facture': typeof AppClientsIdFactureRoute
@@ -230,15 +265,18 @@ export interface FileRoutesByTo {
   '/inscription': typeof InscriptionRoute
   '/mot-de-passe': typeof MotDePasseRoute
   '/offres': typeof AppOffresRoute
-  '/pilotage': typeof AppPilotageRoute
-  '/zones': typeof AppZonesRoute
   '/journee/ajouter': typeof AppJourneeAjouterRoute
   '/journee/demandes': typeof AppJourneeDemandesRoute
   '/journee/du-jour': typeof AppJourneeDuJourRoute
   '/journee/tournee': typeof AppJourneeTourneeRoute
   '/journee/zone': typeof AppJourneeZoneRoute
+  '/pilotage/demandes': typeof AppPilotageDemandesRoute
+  '/zones/comptes': typeof AppZonesComptesRoute
+  '/zones/objectifs': typeof AppZonesObjectifsRoute
   '/clients': typeof AppClientsIndexRoute
   '/journee': typeof AppJourneeIndexRoute
+  '/pilotage': typeof AppPilotageIndexRoute
+  '/zones': typeof AppZonesIndexRoute
   '/clients/$id/compte-rendu': typeof AppClientsIdCompteRenduRoute
   '/clients/$id/donnees-publiques': typeof AppClientsIdDonneesPubliquesRoute
   '/clients/$id/facture': typeof AppClientsIdFactureRoute
@@ -262,16 +300,21 @@ export interface FileRoutesById {
   '/_app/clients': typeof AppClientsRouteWithChildren
   '/_app/journee': typeof AppJourneeRouteWithChildren
   '/_app/offres': typeof AppOffresRoute
-  '/_app/pilotage': typeof AppPilotageRoute
-  '/_app/zones': typeof AppZonesRoute
+  '/_app/pilotage': typeof AppPilotageRouteWithChildren
+  '/_app/zones': typeof AppZonesRouteWithChildren
   '/_app/clients/$id': typeof AppClientsIdRouteWithChildren
   '/_app/journee/ajouter': typeof AppJourneeAjouterRoute
   '/_app/journee/demandes': typeof AppJourneeDemandesRoute
   '/_app/journee/du-jour': typeof AppJourneeDuJourRoute
   '/_app/journee/tournee': typeof AppJourneeTourneeRoute
   '/_app/journee/zone': typeof AppJourneeZoneRoute
+  '/_app/pilotage/demandes': typeof AppPilotageDemandesRoute
+  '/_app/zones/comptes': typeof AppZonesComptesRoute
+  '/_app/zones/objectifs': typeof AppZonesObjectifsRoute
   '/_app/clients/': typeof AppClientsIndexRoute
   '/_app/journee/': typeof AppJourneeIndexRoute
+  '/_app/pilotage/': typeof AppPilotageIndexRoute
+  '/_app/zones/': typeof AppZonesIndexRoute
   '/_app/clients/$id/compte-rendu': typeof AppClientsIdCompteRenduRoute
   '/_app/clients/$id/donnees-publiques': typeof AppClientsIdDonneesPubliquesRoute
   '/_app/clients/$id/facture': typeof AppClientsIdFactureRoute
@@ -303,8 +346,13 @@ export interface FileRouteTypes {
     | '/journee/du-jour'
     | '/journee/tournee'
     | '/journee/zone'
+    | '/pilotage/demandes'
+    | '/zones/comptes'
+    | '/zones/objectifs'
     | '/clients/'
     | '/journee/'
+    | '/pilotage/'
+    | '/zones/'
     | '/clients/$id/compte-rendu'
     | '/clients/$id/donnees-publiques'
     | '/clients/$id/facture'
@@ -324,15 +372,18 @@ export interface FileRouteTypes {
     | '/inscription'
     | '/mot-de-passe'
     | '/offres'
-    | '/pilotage'
-    | '/zones'
     | '/journee/ajouter'
     | '/journee/demandes'
     | '/journee/du-jour'
     | '/journee/tournee'
     | '/journee/zone'
+    | '/pilotage/demandes'
+    | '/zones/comptes'
+    | '/zones/objectifs'
     | '/clients'
     | '/journee'
+    | '/pilotage'
+    | '/zones'
     | '/clients/$id/compte-rendu'
     | '/clients/$id/donnees-publiques'
     | '/clients/$id/facture'
@@ -363,8 +414,13 @@ export interface FileRouteTypes {
     | '/_app/journee/du-jour'
     | '/_app/journee/tournee'
     | '/_app/journee/zone'
+    | '/_app/pilotage/demandes'
+    | '/_app/zones/comptes'
+    | '/_app/zones/objectifs'
     | '/_app/clients/'
     | '/_app/journee/'
+    | '/_app/pilotage/'
+    | '/_app/zones/'
     | '/_app/clients/$id/compte-rendu'
     | '/_app/clients/$id/donnees-publiques'
     | '/_app/clients/$id/facture'
@@ -522,6 +578,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJourneeZoneRouteImport
       parentRoute: typeof AppJourneeRoute
     }
+    '/_app/pilotage/': {
+      id: '/_app/pilotage/'
+      path: '/'
+      fullPath: '/pilotage/'
+      preLoaderRoute: typeof AppPilotageIndexRouteImport
+      parentRoute: typeof AppPilotageRoute
+    }
+    '/_app/pilotage/demandes': {
+      id: '/_app/pilotage/demandes'
+      path: '/demandes'
+      fullPath: '/pilotage/demandes'
+      preLoaderRoute: typeof AppPilotageDemandesRouteImport
+      parentRoute: typeof AppPilotageRoute
+    }
+    '/_app/zones/': {
+      id: '/_app/zones/'
+      path: '/'
+      fullPath: '/zones/'
+      preLoaderRoute: typeof AppZonesIndexRouteImport
+      parentRoute: typeof AppZonesRoute
+    }
+    '/_app/zones/comptes': {
+      id: '/_app/zones/comptes'
+      path: '/comptes'
+      fullPath: '/zones/comptes'
+      preLoaderRoute: typeof AppZonesComptesRouteImport
+      parentRoute: typeof AppZonesRoute
+    }
+    '/_app/zones/objectifs': {
+      id: '/_app/zones/objectifs'
+      path: '/objectifs'
+      fullPath: '/zones/objectifs'
+      preLoaderRoute: typeof AppZonesObjectifsRouteImport
+      parentRoute: typeof AppZonesRoute
+    }
     '/_app/clients/$id/': {
       id: '/_app/clients/$id/'
       path: '/'
@@ -670,20 +761,50 @@ const AppJourneeRouteWithChildren = AppJourneeRoute._addFileChildren(
   AppJourneeRouteChildren,
 )
 
+interface AppPilotageRouteChildren {
+  AppPilotageDemandesRoute: typeof AppPilotageDemandesRoute
+  AppPilotageIndexRoute: typeof AppPilotageIndexRoute
+}
+
+const AppPilotageRouteChildren: AppPilotageRouteChildren = {
+  AppPilotageDemandesRoute: AppPilotageDemandesRoute,
+  AppPilotageIndexRoute: AppPilotageIndexRoute,
+}
+
+const AppPilotageRouteWithChildren = AppPilotageRoute._addFileChildren(
+  AppPilotageRouteChildren,
+)
+
+interface AppZonesRouteChildren {
+  AppZonesComptesRoute: typeof AppZonesComptesRoute
+  AppZonesObjectifsRoute: typeof AppZonesObjectifsRoute
+  AppZonesIndexRoute: typeof AppZonesIndexRoute
+}
+
+const AppZonesRouteChildren: AppZonesRouteChildren = {
+  AppZonesComptesRoute: AppZonesComptesRoute,
+  AppZonesObjectifsRoute: AppZonesObjectifsRoute,
+  AppZonesIndexRoute: AppZonesIndexRoute,
+}
+
+const AppZonesRouteWithChildren = AppZonesRoute._addFileChildren(
+  AppZonesRouteChildren,
+)
+
 interface AppRouteChildren {
   AppClientsRoute: typeof AppClientsRouteWithChildren
   AppJourneeRoute: typeof AppJourneeRouteWithChildren
   AppOffresRoute: typeof AppOffresRoute
-  AppPilotageRoute: typeof AppPilotageRoute
-  AppZonesRoute: typeof AppZonesRoute
+  AppPilotageRoute: typeof AppPilotageRouteWithChildren
+  AppZonesRoute: typeof AppZonesRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppClientsRoute: AppClientsRouteWithChildren,
   AppJourneeRoute: AppJourneeRouteWithChildren,
   AppOffresRoute: AppOffresRoute,
-  AppPilotageRoute: AppPilotageRoute,
-  AppZonesRoute: AppZonesRoute,
+  AppPilotageRoute: AppPilotageRouteWithChildren,
+  AppZonesRoute: AppZonesRouteWithChildren,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
