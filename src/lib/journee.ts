@@ -10,7 +10,11 @@ export type Etape = {
   prospect_id: number;
   ordre: number;
   reporte: boolean | null;
-  prospects: { enseigne: string | null; adresse: string | null } | null;
+  prospects: {
+    enseigne: string | null;
+    adresse: string | null;
+    metiers: { metier: string | null } | null;
+  } | null;
 };
 
 export type Demande = {
@@ -76,7 +80,7 @@ export function useJournee() {
           .limit(20),
         supabase
           .from("tournee_etapes")
-          .select("prospect_id,ordre,reporte,prospects(enseigne,adresse)")
+          .select("prospect_id,ordre,reporte,prospects(enseigne,adresse,metiers(metier))")
           .eq("commercial_id", id)
           .eq("jour", jour)
           .order("ordre"),
