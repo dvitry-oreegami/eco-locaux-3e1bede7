@@ -2,6 +2,6 @@
 - [x] Lot 1 : connexion, inscription, mot de passe oublié (code par e-mail), attente de validation, menu par rôle
 - [x] Lot 2 : Ma journée : écrans 07, 08, 10 à 16 faits ; écran 09 (recherche Sirene) en attente : aucune fonction de base pour le nourrir
 - [x] Lot 3 : Fiche client (écrans 17 à 28) — fait : 3a (Mes clients, ensemble, informations, relances, rendez-vous, historique, blocage) et 3b (compte rendu, offre, mail, facture, données publiques)
-- [ ] Lot 4 : Direction (écrans 29 à 41) — 4a fait : zones (29), objectifs (30), comptes (31), demandes entrantes (32) ; 4b fait : arguments (33, 34), rapport (35), ce qui marche (36), grille (37, 38), textes des mails (39) ; 4c à faire : Maintenance (40), Consultant (41)
+- [x] Lot 4 : Direction (écrans 29 à 41) — 4a fait : zones (29), objectifs (30), comptes (31), demandes entrantes (32) ; 4b fait : arguments (33, 34), rapport (35), ce qui marche (36), grille (37, 38), textes des mails (39) ; 4c fait : Maintenance (40, réutilise Journée avec tournée plafonnée à 100), Consultant (41, offres en lecture seule)
 - [ ] Lot 5 : états, page publique, mobile (écrans 42 à 48)
 - [ ] Données réelles de prospects (en attente : choix d'une source, ex. Apollo)

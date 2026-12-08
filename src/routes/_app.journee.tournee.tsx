@@ -14,7 +14,9 @@ export const Route = createFileRoute("/_app/journee/tournee")({
   component: Page,
 });
 
-const MAX = 20;
+const MAX_COMMERCIAL = 20;
+// Rôle Maintenance : liste « à visiter » sur tous les prospects, plafond de 100 par jour (choix provisoire).
+const MAX_MAINTENANCE = 100;
 
 type Commerce = {
   id: number;
@@ -28,6 +30,8 @@ type Commerce = {
 function Page() {
   const { profil } = useAuth();
   const moi = profil?.id;
+  const maintenance = profil?.role === "Maintenance";
+  const MAX = maintenance ? MAX_MAINTENANCE : MAX_COMMERCIAL;
   const jour = aujourdhui();
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -54,8 +58,8 @@ function Page() {
   });
 
   const liste = useQuery({
-    queryKey: ["liste-a-visiter", moi, jour, recherche, demandees.data],
-    enabled: moi != null && demandees.isSuccess,
+    queryKey: ["liste-a-visiter", moi, jour, recherche, demandees.data, maintenance],
+    enabled: moi != null && (maintenance || demandees.isSuccess),
     queryFn: async () => {
       const { data, error } = await supabase.rpc("liste_a_visiter", {
         p_recherche: recherche.trim() === "" ? undefined : recherche.trim(),
@@ -142,7 +146,7 @@ function Page() {
 
       {demandees.isLoading ? (
         <p className="text-sm text-muted-foreground">Chargement…</p>
-      ) : nb == null ? (
+      ) : nb == null && !maintenance ? (
         <form
           onSubmit={(e) => void fixerNombre(e)}
           className="max-w-md rounded-lg border bg-white p-5"
@@ -223,8 +227,9 @@ function Page() {
           <aside className="h-fit rounded-lg border bg-white p-5">
             <h2 className="text-lg">Ma sélection</h2>
             <p className="mb-3 text-sm text-muted-foreground">
-              {choix.length} sur {Math.min(nb, MAX)} commerce{nb > 1 ? "s" : ""} proposé
-              {nb > 1 ? "s" : ""} aujourd'hui ({MAX} au maximum).
+              {maintenance || nb == null
+                ? `${choix.length} commerce${choix.length > 1 ? "s" : ""} choisi${choix.length > 1 ? "s" : ""} (${MAX} au maximum).`
+                : `${choix.length} sur ${Math.min(nb, MAX)} commerce${nb > 1 ? "s" : ""} proposé${nb > 1 ? "s" : ""} aujourd'hui (${MAX} au maximum).`}
             </p>
             <ol className="space-y-1 text-sm">
               {choix.map((c, i) => (
