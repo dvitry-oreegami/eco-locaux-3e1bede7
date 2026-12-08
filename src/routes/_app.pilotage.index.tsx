@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,6 +35,7 @@ type Rapport = {
   }[];
   offres_par_statut: Record<string, number>;
   a_prioriser: {
+    prospect_id?: number | null;
     prospect: string | null;
     metier: string | null;
     score: number | null;
@@ -181,12 +182,13 @@ function Page() {
               <th className="p-3">Classe</th>
               <th className="p-3">Score</th>
               <th className="p-3">Enjeu estimé (source)</th>
+              <th className="p-3">Fiche</th>
             </tr>
           </thead>
           <tbody>
             {r.a_prioriser.length === 0 ? (
               <tr>
-                <td className="p-3 text-muted-foreground" colSpan={4}>
+                <td className="p-3 text-muted-foreground" colSpan={5}>
                   Aucun commerce de classe A ou B.
                 </td>
               </tr>
@@ -194,7 +196,17 @@ function Page() {
               r.a_prioriser.map((x, i) => (
                 <tr key={`${x.prospect}${i}`} className="border-t">
                   <td className="p-3 font-medium">
-                    {x.prospect}
+                    {x.prospect_id != null ? (
+                      <Link
+                        to="/clients/$id"
+                        params={{ id: String(x.prospect_id) }}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {x.prospect}
+                      </Link>
+                    ) : (
+                      x.prospect
+                    )}
                     <div className="text-xs text-muted-foreground">{x.metier}</div>
                   </td>
                   <td className="p-3">{x.classe}</td>
@@ -206,6 +218,19 @@ function Page() {
                         ? `${eur(x.enjeu_bas_eur_an)} par an`
                         : `${eur(x.enjeu_bas_eur_an)} à ${eur(x.enjeu_haut_eur_an)} par an`}
                     <div className="text-xs text-muted-foreground">{x.source_enjeu}</div>
+                  </td>
+                  <td className="p-3">
+                    {x.prospect_id != null ? (
+                      <Link
+                        to="/clients/$id"
+                        params={{ id: String(x.prospect_id) }}
+                        className="font-medium text-vert-fonce underline"
+                      >
+                        Ouvrir la fiche
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                 </tr>
               ))
