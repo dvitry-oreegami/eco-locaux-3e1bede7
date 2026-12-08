@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/eco/Shell";
 import { buttonVariants } from "@/components/ui/button";
 import { joursOuvresRestants, jourCourt, moisEnLettres } from "@/lib/dates";
+import { dateFr } from "@/lib/fiche";
 import { useJournee } from "@/lib/journee";
 
 export const Route = createFileRoute("/_app/journee/")({
@@ -63,6 +64,78 @@ function Page() {
       sousTitre="Votre prospection, vos demandes et votre tournée du jour."
       action={action}
     >
+      {data.demandes.length + data.relancesRetard.length + data.rdvJour.length +
+        data.mailsErreur.length >
+        0 && (
+        <section className="mb-4 rounded-lg border-2 border-orange bg-orange/10 p-4 text-sm">
+          <h2 className="mb-3 text-lg">
+            À traiter (
+            {data.demandes.length +
+              data.relancesRetard.length +
+              data.rdvJour.length +
+              data.mailsErreur.length}
+            )
+          </h2>
+          <ul className="space-y-2">
+            {data.demandes.length > 0 && (
+              <li>
+                <span className="font-medium">
+                  {data.demandes.length} demande(s) de visite reçue(s)
+                </span>{" "}
+                ·{" "}
+                <Link to="/journee/demandes" className="font-semibold text-vert-fonce underline">
+                  Traiter les demandes
+                </Link>
+              </li>
+            )}
+            {data.rdvJour.map((r) => (
+              <li key={`rdv${r.id}`}>
+                <span className="font-medium">Rendez-vous aujourd'hui à {r.heure}</span> ·{" "}
+                <Link
+                  to="/clients/$id"
+                  params={{ id: String(r.prospect_id) }}
+                  className="font-semibold text-vert-fonce underline"
+                >
+                  {r.enseigne ?? "Sans nom"} : ouvrir la fiche
+                </Link>
+              </li>
+            ))}
+            {data.relancesRetard.map((r) => (
+              <li key={`rel${r.id}`}>
+                <span className="font-medium">
+                  Relance en retard{r.type ? ` (${r.type})` : ""}, prévue le {dateFr(r.echeance)}
+                </span>{" "}
+                ·{" "}
+                <Link
+                  to="/clients/$id"
+                  params={{ id: String(r.prospect_id) }}
+                  className="font-semibold text-vert-fonce underline"
+                >
+                  {r.enseigne ?? "Sans nom"} : ouvrir la fiche
+                </Link>
+              </li>
+            ))}
+            {data.mailsErreur.map((m) => (
+              <li key={`mail${m.id}`}>
+                <span className="font-medium">Mail en erreur</span> ·{" "}
+                {m.prospect_id != null ? (
+                  <Link
+                    to="/clients/$id"
+                    params={{ id: String(m.prospect_id) }}
+                    className="font-semibold text-vert-fonce underline"
+                  >
+                    {m.enseigne ?? "Sans nom"} : ouvrir la fiche
+                  </Link>
+                ) : (
+                  "commerce inconnu"
+                )}
+                {m.objet ? ` · « ${m.objet} »` : ""}
+                {m.message_erreur ? ` · ${m.message_erreur}` : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <Carte titre={`Ma prospection : ${moisEnLettres(data.jour)}`}>
           {data.objectifMois == null ? (
@@ -156,7 +229,19 @@ function Page() {
             <ul className="divide-y text-sm">
               {data.actions.map((a) => (
                 <li key={a.id} className="flex items-baseline justify-between gap-3 py-2">
-                  <span>{a.action ?? a.type}</span>
+                  <span>
+                    {a.prospect_id != null ? (
+                      <Link
+                        to="/clients/$id"
+                        params={{ id: String(a.prospect_id) }}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {a.action ?? a.type}
+                      </Link>
+                    ) : (
+                      (a.action ?? a.type)
+                    )}
+                  </span>
                   <span className="whitespace-nowrap text-xs text-muted-foreground">
                     {a.type}
                     {a.date_action ? ` · ${jourCourt(a.date_action)}` : ""}
