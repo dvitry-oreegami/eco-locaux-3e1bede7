@@ -112,7 +112,9 @@ function Page() {
                   <div className="min-w-0 flex-1 text-sm">
                     <div className="font-semibold">{e.prospects?.enseigne ?? "Sans nom"}</div>
                     <div className="text-muted-foreground">
-                      {e.prospects?.adresse ?? "Adresse inconnue"}
+                      {[e.prospects?.metiers?.metier, e.prospects?.adresse ?? "Adresse inconnue"]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </div>
                   </div>
                   <Link

@@ -25,6 +25,7 @@ type Commerce = {
   statut: string | null;
   score: number | null;
   classe: string | null;
+  metier?: string | null;
 };
 
 function Page() {
@@ -50,7 +51,7 @@ function Page() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tournee_etapes")
-        .select("prospect_id,ordre,prospects(enseigne,adresse)")
+        .select("prospect_id,ordre,prospects(enseigne,adresse,metiers(metier))")
         .eq("commercial_id", moi as number)
         .eq("jour", jour)
         .order("ordre");
@@ -58,7 +59,11 @@ function Page() {
       return (data ?? []) as unknown as {
         prospect_id: number;
         ordre: number;
-        prospects: { enseigne: string | null; adresse: string | null } | null;
+        prospects: {
+          enseigne: string | null;
+          adresse: string | null;
+          metiers: { metier: string | null } | null;
+        } | null;
       }[];
     },
   });
@@ -71,6 +76,7 @@ function Page() {
         id: e.prospect_id,
         enseigne: e.prospects?.enseigne ?? null,
         adresse: e.prospects?.adresse ?? null,
+        metier: e.prospects?.metiers?.metier ?? null,
         statut: null,
         score: null,
         classe: null,
@@ -101,7 +107,18 @@ function Page() {
         p_recherche: recherche.trim() === "" ? undefined : recherche.trim(),
       });
       if (error) throw new Error(error.message);
-      return (data ?? []) as Commerce[];
+      const lignes = (data ?? []) as Commerce[];
+      // La fonction ne renvoie pas le métier : on le lit à part pour ces commerces.
+      const ids = lignes.map((l) => l.id);
+      if (ids.length === 0) return lignes;
+      const m = await supabase.from("prospects").select("id,metiers(metier)").in("id", ids);
+      if (m.error) return lignes; // le métier est un confort : la liste reste utilisable sans
+      const parId = new Map(
+        ((m.data ?? []) as unknown as { id: number; metiers: { metier: string | null } | null }[]).map(
+          (x) => [x.id, x.metiers?.metier ?? null],
+        ),
+      );
+      return lignes.map((l) => ({ ...l, metier: parId.get(l.id) ?? null }));
     },
   });
 
@@ -258,7 +275,7 @@ function Page() {
                       <div className="min-w-0 flex-1 text-sm">
                         <div className="truncate font-semibold">{c.enseigne ?? "Sans nom"}</div>
                         <div className="truncate text-muted-foreground">
-                          {[c.adresse, c.classe].filter(Boolean).join(" · ")}
+                          {[c.metier, c.adresse, c.classe].filter(Boolean).join(" · ")}
                         </div>
                       </div>
                       <Button
@@ -286,6 +303,7 @@ function Page() {
                 <li key={c.id} className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate">
                     {i + 1}. {c.enseigne ?? "Sans nom"}
+                    {c.metier ? <span className="text-muted-foreground"> · {c.metier}</span> : null}
                   </span>
                   <Button size="sm" variant="outline" onClick={() => basculer(c)}>
                     Retirer
