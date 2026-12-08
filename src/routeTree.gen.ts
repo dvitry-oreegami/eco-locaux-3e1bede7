@@ -29,7 +29,11 @@ import { Route as AppJourneeDuJourRouteImport } from './routes/_app.journee.du-j
 import { Route as AppJourneeTourneeRouteImport } from './routes/_app.journee.tournee'
 import { Route as AppJourneeZoneRouteImport } from './routes/_app.journee.zone'
 import { Route as AppPilotageIndexRouteImport } from './routes/_app.pilotage.index'
+import { Route as AppPilotageArgumentsRouteImport } from './routes/_app.pilotage.arguments'
 import { Route as AppPilotageDemandesRouteImport } from './routes/_app.pilotage.demandes'
+import { Route as AppPilotageGrilleRouteImport } from './routes/_app.pilotage.grille'
+import { Route as AppPilotageMailsRouteImport } from './routes/_app.pilotage.mails'
+import { Route as AppPilotageMarcheRouteImport } from './routes/_app.pilotage.marche'
 import { Route as AppZonesIndexRouteImport } from './routes/_app.zones.index'
 import { Route as AppZonesComptesRouteImport } from './routes/_app.zones.comptes'
 import { Route as AppZonesObjectifsRouteImport } from './routes/_app.zones.objectifs'
@@ -144,9 +148,29 @@ const AppPilotageIndexRoute = AppPilotageIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppPilotageRoute,
 } as any)
+const AppPilotageArgumentsRoute = AppPilotageArgumentsRouteImport.update({
+  id: '/arguments',
+  path: '/arguments',
+  getParentRoute: () => AppPilotageRoute,
+} as any)
 const AppPilotageDemandesRoute = AppPilotageDemandesRouteImport.update({
   id: '/demandes',
   path: '/demandes',
+  getParentRoute: () => AppPilotageRoute,
+} as any)
+const AppPilotageGrilleRoute = AppPilotageGrilleRouteImport.update({
+  id: '/grille',
+  path: '/grille',
+  getParentRoute: () => AppPilotageRoute,
+} as any)
+const AppPilotageMailsRoute = AppPilotageMailsRouteImport.update({
+  id: '/mails',
+  path: '/mails',
+  getParentRoute: () => AppPilotageRoute,
+} as any)
+const AppPilotageMarcheRoute = AppPilotageMarcheRouteImport.update({
+  id: '/marche',
+  path: '/marche',
   getParentRoute: () => AppPilotageRoute,
 } as any)
 const AppZonesIndexRoute = AppZonesIndexRouteImport.update({
@@ -239,7 +263,11 @@ export interface FileRoutesByFullPath {
   '/journee/du-jour': typeof AppJourneeDuJourRoute
   '/journee/tournee': typeof AppJourneeTourneeRoute
   '/journee/zone': typeof AppJourneeZoneRoute
+  '/pilotage/arguments': typeof AppPilotageArgumentsRoute
   '/pilotage/demandes': typeof AppPilotageDemandesRoute
+  '/pilotage/grille': typeof AppPilotageGrilleRoute
+  '/pilotage/mails': typeof AppPilotageMailsRoute
+  '/pilotage/marche': typeof AppPilotageMarcheRoute
   '/zones/comptes': typeof AppZonesComptesRoute
   '/zones/objectifs': typeof AppZonesObjectifsRoute
   '/clients/': typeof AppClientsIndexRoute
@@ -270,7 +298,11 @@ export interface FileRoutesByTo {
   '/journee/du-jour': typeof AppJourneeDuJourRoute
   '/journee/tournee': typeof AppJourneeTourneeRoute
   '/journee/zone': typeof AppJourneeZoneRoute
+  '/pilotage/arguments': typeof AppPilotageArgumentsRoute
   '/pilotage/demandes': typeof AppPilotageDemandesRoute
+  '/pilotage/grille': typeof AppPilotageGrilleRoute
+  '/pilotage/mails': typeof AppPilotageMailsRoute
+  '/pilotage/marche': typeof AppPilotageMarcheRoute
   '/zones/comptes': typeof AppZonesComptesRoute
   '/zones/objectifs': typeof AppZonesObjectifsRoute
   '/clients': typeof AppClientsIndexRoute
@@ -308,7 +340,11 @@ export interface FileRoutesById {
   '/_app/journee/du-jour': typeof AppJourneeDuJourRoute
   '/_app/journee/tournee': typeof AppJourneeTourneeRoute
   '/_app/journee/zone': typeof AppJourneeZoneRoute
+  '/_app/pilotage/arguments': typeof AppPilotageArgumentsRoute
   '/_app/pilotage/demandes': typeof AppPilotageDemandesRoute
+  '/_app/pilotage/grille': typeof AppPilotageGrilleRoute
+  '/_app/pilotage/mails': typeof AppPilotageMailsRoute
+  '/_app/pilotage/marche': typeof AppPilotageMarcheRoute
   '/_app/zones/comptes': typeof AppZonesComptesRoute
   '/_app/zones/objectifs': typeof AppZonesObjectifsRoute
   '/_app/clients/': typeof AppClientsIndexRoute
@@ -346,7 +382,11 @@ export interface FileRouteTypes {
     | '/journee/du-jour'
     | '/journee/tournee'
     | '/journee/zone'
+    | '/pilotage/arguments'
     | '/pilotage/demandes'
+    | '/pilotage/grille'
+    | '/pilotage/mails'
+    | '/pilotage/marche'
     | '/zones/comptes'
     | '/zones/objectifs'
     | '/clients/'
@@ -377,7 +417,11 @@ export interface FileRouteTypes {
     | '/journee/du-jour'
     | '/journee/tournee'
     | '/journee/zone'
+    | '/pilotage/arguments'
     | '/pilotage/demandes'
+    | '/pilotage/grille'
+    | '/pilotage/mails'
+    | '/pilotage/marche'
     | '/zones/comptes'
     | '/zones/objectifs'
     | '/clients'
@@ -414,7 +458,11 @@ export interface FileRouteTypes {
     | '/_app/journee/du-jour'
     | '/_app/journee/tournee'
     | '/_app/journee/zone'
+    | '/_app/pilotage/arguments'
     | '/_app/pilotage/demandes'
+    | '/_app/pilotage/grille'
+    | '/_app/pilotage/mails'
+    | '/_app/pilotage/marche'
     | '/_app/zones/comptes'
     | '/_app/zones/objectifs'
     | '/_app/clients/'
@@ -585,11 +633,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPilotageIndexRouteImport
       parentRoute: typeof AppPilotageRoute
     }
+    '/_app/pilotage/arguments': {
+      id: '/_app/pilotage/arguments'
+      path: '/arguments'
+      fullPath: '/pilotage/arguments'
+      preLoaderRoute: typeof AppPilotageArgumentsRouteImport
+      parentRoute: typeof AppPilotageRoute
+    }
     '/_app/pilotage/demandes': {
       id: '/_app/pilotage/demandes'
       path: '/demandes'
       fullPath: '/pilotage/demandes'
       preLoaderRoute: typeof AppPilotageDemandesRouteImport
+      parentRoute: typeof AppPilotageRoute
+    }
+    '/_app/pilotage/grille': {
+      id: '/_app/pilotage/grille'
+      path: '/grille'
+      fullPath: '/pilotage/grille'
+      preLoaderRoute: typeof AppPilotageGrilleRouteImport
+      parentRoute: typeof AppPilotageRoute
+    }
+    '/_app/pilotage/mails': {
+      id: '/_app/pilotage/mails'
+      path: '/mails'
+      fullPath: '/pilotage/mails'
+      preLoaderRoute: typeof AppPilotageMailsRouteImport
+      parentRoute: typeof AppPilotageRoute
+    }
+    '/_app/pilotage/marche': {
+      id: '/_app/pilotage/marche'
+      path: '/marche'
+      fullPath: '/pilotage/marche'
+      preLoaderRoute: typeof AppPilotageMarcheRouteImport
       parentRoute: typeof AppPilotageRoute
     }
     '/_app/zones/': {
@@ -762,12 +838,20 @@ const AppJourneeRouteWithChildren = AppJourneeRoute._addFileChildren(
 )
 
 interface AppPilotageRouteChildren {
+  AppPilotageArgumentsRoute: typeof AppPilotageArgumentsRoute
   AppPilotageDemandesRoute: typeof AppPilotageDemandesRoute
+  AppPilotageGrilleRoute: typeof AppPilotageGrilleRoute
+  AppPilotageMailsRoute: typeof AppPilotageMailsRoute
+  AppPilotageMarcheRoute: typeof AppPilotageMarcheRoute
   AppPilotageIndexRoute: typeof AppPilotageIndexRoute
 }
 
 const AppPilotageRouteChildren: AppPilotageRouteChildren = {
+  AppPilotageArgumentsRoute: AppPilotageArgumentsRoute,
   AppPilotageDemandesRoute: AppPilotageDemandesRoute,
+  AppPilotageGrilleRoute: AppPilotageGrilleRoute,
+  AppPilotageMailsRoute: AppPilotageMailsRoute,
+  AppPilotageMarcheRoute: AppPilotageMarcheRoute,
   AppPilotageIndexRoute: AppPilotageIndexRoute,
 }
 

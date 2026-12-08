@@ -7,8 +7,14 @@ export const Route = createFileRoute("/_app/pilotage")({
   component: Page,
 });
 
-// Les autres onglets (rapport, ce qui marche, arguments, grille, textes des mails) arrivent au lot 4b.
-const ONGLETS = [{ to: "/pilotage/demandes", label: "Demandes entrantes" }];
+const ONGLETS = [
+  { to: "/pilotage", label: "Rapport de la semaine", exact: true },
+  { to: "/pilotage/marche", label: "Ce qui marche" },
+  { to: "/pilotage/demandes", label: "Demandes entrantes" },
+  { to: "/pilotage/arguments", label: "Arguments" },
+  { to: "/pilotage/grille", label: "Grille de score" },
+  { to: "/pilotage/mails", label: "Textes des mails" },
+];
 
 function Page() {
   const chemin = useRouterState({ select: (s) => s.location.pathname });
