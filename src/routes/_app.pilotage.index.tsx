@@ -105,7 +105,22 @@ function Page() {
   if (q.isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (q.error || !q.data)
     return <p className="text-sm text-destructive">Impossible de charger le rapport.</p>;
-  const r = q.data.rapport;
+  const brut = (q.data.rapport ?? {}) as Partial<Rapport>;
+  const r: Rapport = {
+    semaine_debut: brut.semaine_debut ?? lun,
+    semaine_fin: brut.semaine_fin ?? lun,
+    par_commercial: brut.par_commercial ?? [],
+    objectifs_mois: brut.objectifs_mois ?? [],
+    relances_en_retard: brut.relances_en_retard ?? [],
+    rdv_semaine_suivante: brut.rdv_semaine_suivante ?? [],
+    offres_par_statut: brut.offres_par_statut ?? {},
+    a_prioriser: brut.a_prioriser ?? [],
+    alertes: {
+      procedures_a_verifier: brut.alertes?.procedures_a_verifier ?? 0,
+      mails_en_erreur: brut.alertes?.mails_en_erreur ?? 0,
+      demandes_entrantes_a_attribuer: brut.alertes?.demandes_entrantes_a_attribuer ?? 0,
+    },
+  };
   const totalVisites = r.par_commercial.reduce((s, x) => s + x.visites, 0);
   const objectif = (nom: string | null) =>
     r.objectifs_mois.find((o) => o.commercial === nom)?.objectif_visites;
