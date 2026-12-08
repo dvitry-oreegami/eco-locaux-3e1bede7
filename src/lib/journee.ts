@@ -139,6 +139,7 @@ export function useJournee() {
           .from("mails_envoyes")
           .select("id,prospect_id,objet,message_erreur,prospects(enseigne)")
           .eq("statut", "Erreur")
+          .is("erreur_traitee_le", null)
           .limit(20),
       ]);
       const visites = (verifier(vis) ?? []) as { issue: string; fin_reelle: string }[];
