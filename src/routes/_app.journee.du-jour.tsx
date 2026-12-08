@@ -126,7 +126,20 @@ function Page() {
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                   href={lienMaps(adr)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    // Google refuse de s'afficher dans un cadre (aperçu Lovable) : on ouvre un vrai onglet.
+                    e.preventDefault();
+                    const url = lienMaps(adr);
+                    const w = window.open(url, "_blank", "noopener,noreferrer");
+                    if (!w) {
+                      try {
+                        (window.top ?? window).location.href = url;
+                      } catch {
+                        window.location.href = url;
+                      }
+                    }
+                  }}
                 >
                   Ouvrir dans Google Maps : arrêts {i * 4 + 1} à {i * 4 + adr.length}
                 </a>
