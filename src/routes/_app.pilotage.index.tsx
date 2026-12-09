@@ -143,7 +143,9 @@ function Page() {
         r.alertes.demandes_entrantes_a_attribuer > 0) && (
         <section className="rounded-lg border-2 border-orange bg-orange/10 p-4 text-sm">
           <h3 className="mb-3 text-lg font-semibold">
-            À traiter ({q.data.procedures.length + q.data.mailsErreur.length +
+            À traiter (
+            {q.data.procedures.length +
+              q.data.mailsErreur.length +
               (r.alertes.demandes_entrantes_a_attribuer > 0 ? 1 : 0)}
             )
           </h3>

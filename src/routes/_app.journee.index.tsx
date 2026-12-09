@@ -21,7 +21,11 @@ function Carte({
   fort?: boolean;
 }) {
   return (
-    <section className={fort ? "rounded-lg border-2 border-vert bg-white p-5" : "rounded-lg border bg-white p-5"}>
+    <section
+      className={
+        fort ? "rounded-lg border-2 border-vert bg-white p-5" : "rounded-lg border bg-white p-5"
+      }
+    >
       <h2 className="mb-3 text-lg">{titre}</h2>
       {children}
     </section>
@@ -76,7 +80,9 @@ function Page() {
       sousTitre="Votre prospection, vos demandes et votre tournée du jour."
       action={action}
     >
-      {data.demandes.length + data.relancesRetard.length + data.rdvJour.length +
+      {data.demandes.length +
+        data.relancesRetard.length +
+        data.rdvJour.length +
         data.mailsErreur.length >
         0 && (
         <section className="mb-4 rounded-lg border-2 border-orange bg-orange/10 p-4 text-sm">
@@ -289,7 +295,6 @@ function Page() {
             </>
           )}
         </Carte>
-
       </div>
     </Shell>
   );

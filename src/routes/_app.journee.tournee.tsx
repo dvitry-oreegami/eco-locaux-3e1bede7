@@ -114,9 +114,9 @@ function Page() {
       const m = await supabase.from("prospects").select("id,metiers(metier)").in("id", ids);
       if (m.error) return lignes; // le métier est un confort : la liste reste utilisable sans
       const parId = new Map(
-        ((m.data ?? []) as unknown as { id: number; metiers: { metier: string | null } | null }[]).map(
-          (x) => [x.id, x.metiers?.metier ?? null],
-        ),
+        (
+          (m.data ?? []) as unknown as { id: number; metiers: { metier: string | null } | null }[]
+        ).map((x) => [x.id, x.metiers?.metier ?? null]),
       );
       return lignes.map((l) => ({ ...l, metier: parId.get(l.id) ?? null }));
     },

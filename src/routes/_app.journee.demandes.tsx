@@ -153,7 +153,9 @@ function Page() {
                   ` · ${[d.metier, d.commune_saisie].filter(Boolean).join(" · ")}`}
               </div>
               <div className="mt-1 text-muted-foreground">
-                {d.adresse ? `Adresse : ${d.adresse}${d.code_postal ? `, ${d.code_postal}` : ""}. ` : ""}
+                {d.adresse
+                  ? `Adresse : ${d.adresse}${d.code_postal ? `, ${d.code_postal}` : ""}. `
+                  : ""}
                 {d.gerant ? `Gérant : ${d.gerant}. ` : ""}
                 {d.nom && d.enseigne && d.nom !== d.gerant ? `Contact : ${d.nom}. ` : ""}
                 {d.disponibilite_visite ? `Disponibilité : ${d.disponibilite_visite}. ` : ""}

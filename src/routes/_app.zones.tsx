@@ -16,7 +16,10 @@ const ONGLETS = [
 function Page() {
   const chemin = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <Shell titre="Commerciaux" sousTitre="Zones, objectifs de prospection et comptes des commerciaux.">
+    <Shell
+      titre="Commerciaux"
+      sousTitre="Zones, objectifs de prospection et comptes des commerciaux."
+    >
       <Onglets liste={ONGLETS} chemin={chemin} />
       <Outlet />
     </Shell>

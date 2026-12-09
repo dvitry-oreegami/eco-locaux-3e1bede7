@@ -26,7 +26,9 @@ type Ligne = {
 function Page() {
   const { profil } = useAuth();
   const [recherche, setRecherche] = useState("");
-  const [tri, setTri] = useState<"echeance" | "score" | "nom" | "metier" | "commune" | "statut">("echeance");
+  const [tri, setTri] = useState<"echeance" | "score" | "nom" | "metier" | "commune" | "statut">(
+    "echeance",
+  );
   const [tous, setTous] = useState(false);
 
   const donnees = useQuery({

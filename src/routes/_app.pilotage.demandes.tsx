@@ -70,7 +70,9 @@ function Page() {
       if (r.error) throw new Error(r.error.message);
       if (c.error) throw new Error(c.error.message);
       const demandes = (r.data ?? []) as unknown as Demande[];
-      const ids = [...new Set(demandes.map((x) => x.commune_id).filter((v): v is number => v != null))];
+      const ids = [
+        ...new Set(demandes.map((x) => x.commune_id).filter((v): v is number => v != null)),
+      ];
       const communes = ids.length
         ? (((await supabase.from("communes").select("id,commune,zone_id").in("id", ids)).data ??
             []) as { id: number; commune: string | null; zone_id: number | null }[])
@@ -194,7 +196,9 @@ function Page() {
                       {x.nom && x.enseigne && x.nom !== x.gerant && <div>Contact : {x.nom}</div>}
                       {x.telephone && <div>Téléphone : {x.telephone}</div>}
                       {x.email && <div>E-mail : {x.email}</div>}
-                      {x.disponibilite_visite && <div>Disponibilité : {x.disponibilite_visite}</div>}
+                      {x.disponibilite_visite && (
+                        <div>Disponibilité : {x.disponibilite_visite}</div>
+                      )}
                       {x.message && <div>Message : {x.message}</div>}
                       {x.canal && <div>Reçue par : {x.canal}</div>}
                     </div>
