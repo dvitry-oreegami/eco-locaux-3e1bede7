@@ -35,7 +35,10 @@ function Page() {
   const [erreur, setErreur] = useState("");
   const [f, setF] = useState({
     enseigne: "",
+    adresse: "",
     code_postal: "",
+    gerant: "",
+    nom: "",
     email: "",
     telephone: "",
     disponibilite_visite: "",
@@ -57,7 +60,10 @@ function Page() {
       return setErreur("Cochez la case pour que nous puissions traiter votre demande.");
     const corps: Record<string, unknown> = {
       enseigne: f.enseigne.trim(),
+      adresse: f.adresse.trim(),
       code_postal: f.code_postal,
+      gerant: f.gerant.trim(),
+      nom: f.nom.trim(),
       email: f.email.trim(),
       telephone: f.telephone.trim(),
       disponibilite_visite: f.disponibilite_visite.trim(),
@@ -148,6 +154,40 @@ function Page() {
                     placeholder="00000"
                     value={f.code_postal}
                     onChange={(e) => maj("code_postal", e.target.value.replace(/\D/g, ""))}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="adresse">Adresse du commerce</Label>
+                <Input
+                  id="adresse"
+                  autoComplete="street-address"
+                  maxLength={200}
+                  placeholder="Numéro, rue, commune"
+                  value={f.adresse}
+                  onChange={(e) => maj("adresse", e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-3 md:flex-row">
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Label htmlFor="gerant">Nom du gérant</Label>
+                  <Input
+                    id="gerant"
+                    autoComplete="name"
+                    maxLength={120}
+                    placeholder="Prénom Nom"
+                    value={f.gerant}
+                    onChange={(e) => maj("gerant", e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Label htmlFor="contact">Nom du contact, si différent</Label>
+                  <Input
+                    id="contact"
+                    maxLength={120}
+                    placeholder="Personne à rappeler"
+                    value={f.nom}
+                    onChange={(e) => maj("nom", e.target.value)}
                   />
                 </div>
               </div>
