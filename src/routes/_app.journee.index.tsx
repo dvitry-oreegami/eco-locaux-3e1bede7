@@ -11,9 +11,17 @@ export const Route = createFileRoute("/_app/journee/")({
   component: Page,
 });
 
-function Carte({ titre, children }: { titre: string; children: React.ReactNode }) {
+function Carte({
+  titre,
+  children,
+  fort,
+}: {
+  titre: string;
+  children: React.ReactNode;
+  fort?: boolean;
+}) {
   return (
-    <section className="rounded-lg border bg-white p-5">
+    <section className={fort ? "rounded-lg border-2 border-vert bg-white p-5" : "rounded-lg border bg-white p-5"}>
       <h2 className="mb-3 text-lg">{titre}</h2>
       {children}
     </section>
@@ -168,6 +176,58 @@ function Page() {
         </section>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
+        <Carte titre="Ma tournée du jour">
+          {data.etapes.length === 0 ? (
+            <>
+              <p className="mb-3 text-sm text-muted-foreground">
+                Aucune tournée validée aujourd'hui.
+              </p>
+              <Link to="/journee/tournee" className={buttonVariants()}>
+                Construire ma tournée
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="mb-3 text-sm">
+                {data.etapes.length} commerce{data.etapes.length > 1 ? "s" : ""} prévu
+                {data.etapes.length > 1 ? "s" : ""} aujourd'hui.
+              </p>
+              <Link to="/journee/du-jour" className={buttonVariants()}>
+                Voir ma tournée
+              </Link>
+            </>
+          )}
+        </Carte>
+
+        <Carte titre="Actions du jour" fort>
+          {data.actions.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Rien à faire aujourd'hui ni en retard.</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {data.actions.map((a) => (
+                <li key={a.id} className="flex items-baseline justify-between gap-3 py-2">
+                  <span>
+                    {a.prospect_id != null ? (
+                      <Link
+                        to="/clients/$id"
+                        params={{ id: String(a.prospect_id) }}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {a.action ?? a.type}
+                      </Link>
+                    ) : (
+                      (a.action ?? a.type)
+                    )}
+                  </span>
+                  <span className="whitespace-nowrap text-xs text-muted-foreground">
+                    {a.type}
+                    {a.date_action ? ` · ${jourCourt(a.date_action)}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Carte>
         <Carte titre={`Ma prospection : ${moisEnLettres(data.jour)}`}>
           {data.objectifMois == null ? (
             <p className="text-sm text-muted-foreground">
@@ -230,58 +290,6 @@ function Page() {
           )}
         </Carte>
 
-        <Carte titre="Ma tournée du jour">
-          {data.etapes.length === 0 ? (
-            <>
-              <p className="mb-3 text-sm text-muted-foreground">
-                Aucune tournée validée aujourd'hui.
-              </p>
-              <Link to="/journee/tournee" className={buttonVariants()}>
-                Construire ma tournée
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="mb-3 text-sm">
-                {data.etapes.length} commerce{data.etapes.length > 1 ? "s" : ""} prévu
-                {data.etapes.length > 1 ? "s" : ""} aujourd'hui.
-              </p>
-              <Link to="/journee/du-jour" className={buttonVariants()}>
-                Voir ma tournée
-              </Link>
-            </>
-          )}
-        </Carte>
-
-        <Carte titre="Actions du jour">
-          {data.actions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Rien à faire aujourd'hui ni en retard.</p>
-          ) : (
-            <ul className="divide-y text-sm">
-              {data.actions.map((a) => (
-                <li key={a.id} className="flex items-baseline justify-between gap-3 py-2">
-                  <span>
-                    {a.prospect_id != null ? (
-                      <Link
-                        to="/clients/$id"
-                        params={{ id: String(a.prospect_id) }}
-                        className="underline-offset-2 hover:underline"
-                      >
-                        {a.action ?? a.type}
-                      </Link>
-                    ) : (
-                      (a.action ?? a.type)
-                    )}
-                  </span>
-                  <span className="whitespace-nowrap text-xs text-muted-foreground">
-                    {a.type}
-                    {a.date_action ? ` · ${jourCourt(a.date_action)}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Carte>
       </div>
     </Shell>
   );

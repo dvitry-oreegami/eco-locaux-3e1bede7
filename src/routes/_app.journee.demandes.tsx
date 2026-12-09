@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Shell } from "@/components/eco/Shell";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,10 @@ type Demande = {
   id: number;
   enseigne: string | null;
   nom: string | null;
+  prospect_id: number | null;
+  gerant: string | null;
+  adresse: string | null;
+  code_postal: string | null;
   metier: string | null;
   commune_saisie: string | null;
   disponibilite_visite: string | null;
@@ -52,10 +56,10 @@ function Page() {
       const { data, error } = await supabase
         .from("demandes_entrantes")
         .select(
-          "id,enseigne,nom,metier,commune_saisie,disponibilite_visite,message,attribuee_le,a_traiter_le",
+          "id,enseigne,nom,prospect_id,gerant,adresse,code_postal,metier,commune_saisie,disponibilite_visite,message,attribuee_le,a_traiter_le",
         )
         .eq("commercial_alerte_id", moi as number)
-        .is("traitement", null)
+        .in("traitement", ["Attribuée", "Qualifiée"])
         .order("recue_le", { ascending: false });
       if (error) throw new Error(error.message);
       return (data ?? []) as Demande[];
@@ -134,11 +138,24 @@ function Page() {
           {liste.map((d) => (
             <li key={d.id} className="rounded-lg border bg-white p-4 text-sm">
               <div className="font-semibold">
-                {d.enseigne ?? d.nom ?? "Commerce sans nom"}
+                {d.prospect_id ? (
+                  <Link
+                    to="/clients/$id"
+                    params={{ id: String(d.prospect_id) }}
+                    className="text-vert-fonce underline"
+                  >
+                    {d.enseigne ?? d.nom ?? "Commerce sans nom"}
+                  </Link>
+                ) : (
+                  (d.enseigne ?? d.nom ?? "Commerce sans nom")
+                )}
                 {[d.metier, d.commune_saisie].filter(Boolean).length > 0 &&
                   ` · ${[d.metier, d.commune_saisie].filter(Boolean).join(" · ")}`}
               </div>
               <div className="mt-1 text-muted-foreground">
+                {d.adresse ? `Adresse : ${d.adresse}${d.code_postal ? `, ${d.code_postal}` : ""}. ` : ""}
+                {d.gerant ? `Gérant : ${d.gerant}. ` : ""}
+                {d.nom && d.enseigne && d.nom !== d.gerant ? `Contact : ${d.nom}. ` : ""}
                 {d.disponibilite_visite ? `Disponibilité : ${d.disponibilite_visite}. ` : ""}
                 {d.message ? `Message : ${d.message}. ` : ""}
                 {d.attribuee_le
