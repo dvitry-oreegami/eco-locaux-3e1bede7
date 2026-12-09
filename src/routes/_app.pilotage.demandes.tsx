@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,16 @@ type Demande = {
   recue_le: string | null;
   enseigne: string | null;
   nom: string | null;
+  gerant: string | null;
+  adresse: string | null;
+  code_postal: string | null;
+  email: string | null;
+  telephone: string | null;
+  message: string | null;
+  disponibilite_visite: string | null;
+  canal: string | null;
+  commune_id: number | null;
+  prospect_id: number | null;
   metier: string | null;
   commune_saisie: string | null;
   traitement: string | null;
@@ -40,11 +50,11 @@ function Page() {
   const d = useQuery({
     queryKey: ["direction-demandes"],
     queryFn: async () => {
-      const [r, c] = await Promise.all([
+      const [r, c, z] = await Promise.all([
         supabase
           .from("demandes_entrantes")
           .select(
-            "id,recue_le,enseigne,nom,metier,commune_saisie,traitement,hors_zone_ou_cible,commercial_suggere_id,commercial_alerte_id,a_traiter_le",
+            "id,recue_le,enseigne,nom,gerant,adresse,code_postal,email,telephone,message,disponibilite_visite,canal,commune_id,prospect_id,metier,commune_saisie,traitement,hors_zone_ou_cible,commercial_suggere_id,commercial_alerte_id,a_traiter_le",
           )
           .or("traitement.is.null,traitement.in.(Nouvelle,Attribuée,Qualifiée)")
           .order("recue_le", { ascending: false }),
@@ -54,16 +64,30 @@ function Page() {
           .eq("role", "Commercial")
           .eq("statut", "Actif")
           .order("nom"),
+        supabase.from("zones").select("id,zone"),
       ]);
       if (r.error) throw new Error(r.error.message);
       if (c.error) throw new Error(c.error.message);
+      const demandes = (r.data ?? []) as unknown as Demande[];
+      const ids = [...new Set(demandes.map((x) => x.commune_id).filter((v): v is number => v != null))];
+      const communes = ids.length
+        ? (((await supabase.from("communes").select("id,commune,zone_id").in("id", ids)).data ??
+            []) as { id: number; commune: string | null; zone_id: number | null }[])
+        : [];
       return {
-        demandes: (r.data ?? []) as unknown as Demande[],
+        communes,
+        zones: (z.data ?? []) as { id: number; zone: string | null }[],
+        demandes,
         commerciaux: (c.data ?? []) as { id: number; nom: string | null }[],
       };
     },
   });
 
+  const communeDe = (x: Demande) => d.data?.communes.find((c) => c.id === x.commune_id) ?? null;
+  const zoneDe = (x: Demande) => {
+    const zid = communeDe(x)?.zone_id;
+    return zid ? (d.data?.zones.find((z) => z.id === zid)?.zone ?? null) : null;
+  };
   const nom = (id: number | null) => d.data?.commerciaux.find((c) => c.id === id)?.nom ?? "—";
 
   function ouvrir(x: Demande, m: "attribuer" | "sans-suite") {
@@ -138,15 +162,59 @@ function Page() {
               {d.data.demandes.map((x) => (
                 <tr key={x.id} className="border-t align-top">
                   <td className="p-3">{x.recue_le ? dateFr(x.recue_le) : "—"}</td>
-                  <td className="p-3 font-medium">{x.enseigne ?? x.nom ?? "Commerce sans nom"}</td>
+                  <td className="p-3">
+                    <div className="font-medium">
+                      {x.prospect_id ? (
+                        <Link
+                          to="/clients/$id"
+                          params={{ id: String(x.prospect_id) }}
+                          className="text-vert-fonce underline"
+                        >
+                          {x.enseigne ?? x.nom ?? "Commerce sans nom"}
+                        </Link>
+                      ) : (
+                        (x.enseigne ?? x.nom ?? "Commerce sans nom")
+                      )}
+                    </div>
+                    {x.prospect_id && (
+                      <div className="text-xs font-medium text-orange">
+                        Fiche existante : cliquez sur le nom pour l'ouvrir
+                      </div>
+                    )}
+                    <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                      {x.adresse && (
+                        <div>
+                          Adresse : {x.adresse}
+                          {x.code_postal ? `, ${x.code_postal}` : ""}
+                        </div>
+                      )}
+                      {x.gerant && <div>Gérant : {x.gerant}</div>}
+                      {x.nom && x.enseigne && x.nom !== x.gerant && <div>Contact : {x.nom}</div>}
+                      {x.telephone && <div>Téléphone : {x.telephone}</div>}
+                      {x.email && <div>E-mail : {x.email}</div>}
+                      {x.disponibilite_visite && <div>Disponibilité : {x.disponibilite_visite}</div>}
+                      {x.message && <div>Message : {x.message}</div>}
+                      {x.canal && <div>Reçue par : {x.canal}</div>}
+                    </div>
+                  </td>
                   <td className="p-3">{x.metier ?? "—"}</td>
-                  <td className="p-3">{x.commune_saisie ?? "—"}</td>
+                  <td className="p-3">
+                    {x.commune_saisie ?? communeDe(x)?.commune ?? "—"}
+                    {x.code_postal && (
+                      <div className="text-xs text-muted-foreground">{x.code_postal}</div>
+                    )}
+                  </td>
                   <td className="p-3">
                     {x.hors_zone_ou_cible
                       ? "Hors cible ou hors zone"
                       : x.commercial_suggere_id
                         ? nom(x.commercial_suggere_id)
-                        : "—"}
+                        : zoneDe(x)
+                          ? `Aucun commercial sur la zone « ${zoneDe(x)} »`
+                          : "Commune non reconnue : choisissez un commercial"}
+                    {!x.hors_zone_ou_cible && zoneDe(x) && (
+                      <div className="text-xs text-muted-foreground">Zone : {zoneDe(x)}</div>
+                    )}
                     {x.traitement === "Attribuée" && (
                       <div className="text-xs text-muted-foreground">
                         Attribuée à {nom(x.commercial_alerte_id)}

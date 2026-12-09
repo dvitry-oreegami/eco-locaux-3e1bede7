@@ -36,6 +36,7 @@ function Page() {
   const [f, setF] = useState({
     enseigne: "",
     adresse: "",
+    commune: "",
     code_postal: "",
     gerant: "",
     nom: "",
@@ -52,6 +53,7 @@ function Page() {
     e.preventDefault();
     setErreur("");
     if (!f.enseigne.trim()) return setErreur("Indiquez le nom de votre commerce.");
+    if (!f.commune.trim()) return setErreur("Indiquez la commune de votre commerce.");
     if (!/^[0-9]{5}$/.test(f.code_postal))
       return setErreur("Indiquez un code postal à 5 chiffres.");
     if (!f.email.trim() && !f.telephone.trim())
@@ -61,6 +63,7 @@ function Page() {
     const corps: Record<string, unknown> = {
       enseigne: f.enseigne.trim(),
       adresse: f.adresse.trim(),
+      commune: f.commune.trim(),
       code_postal: f.code_postal,
       gerant: f.gerant.trim(),
       nom: f.nom.trim(),
@@ -142,6 +145,17 @@ function Page() {
                     placeholder="Votre commerce"
                     value={f.enseigne}
                     onChange={(e) => maj("enseigne", e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5 md:w-[180px]">
+                  <Label htmlFor="commune">Commune *</Label>
+                  <Input
+                    id="commune"
+                    autoComplete="address-level2"
+                    maxLength={100}
+                    placeholder="Commune"
+                    value={f.commune}
+                    onChange={(e) => maj("commune", e.target.value)}
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 md:w-[140px]">
