@@ -14,11 +14,34 @@ type Argument = {
   avertissement: string | null;
 };
 
-function Ligne({ k, v }: { k: string; v: string | null | undefined }) {
+function Ligne({
+  k,
+  v,
+  lien,
+}: {
+  k: string;
+  v: string | null | undefined;
+  lien?: { href: string; texte: string };
+}) {
   return (
     <div className="flex gap-3 py-1 text-sm">
       <dt className="w-32 flex-none text-muted-foreground">{k}</dt>
-      <dd className="min-w-0 flex-1">{v || "—"}</dd>
+      <dd className="min-w-0 flex-1">
+        {v || "—"}
+        {v && lien && (
+          <>
+            {" · "}
+            <a
+              className="text-vert underline"
+              href={lien.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {lien.texte}
+            </a>
+          </>
+        )}
+      </dd>
     </div>
   );
 }
@@ -48,7 +71,14 @@ function Page() {
         <h3 className="mb-2 text-lg font-semibold">Le commerce</h3>
         <dl>
           <Ligne k="Métier" v={f.metiers?.metier} />
-          <Ligne k="Adresse" v={f.adresse} />
+          <Ligne
+            k="Adresse"
+            v={f.adresse}
+            lien={{
+              href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.adresse ?? "")}`,
+              texte: "Voir sur Google Maps",
+            }}
+          />
           <Ligne
             k="SIRET"
             v={f.siret ?? (f.rapprochement_sirene === "À rapprocher" ? "À rapprocher" : null)}
