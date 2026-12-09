@@ -97,7 +97,7 @@ export function useJournee() {
           .from("demandes_entrantes")
           .select("id,enseigne,metier,commune_saisie,recue_le")
           .eq("commercial_alerte_id", id)
-          .is("traitement", null)
+          .in("traitement", ["Attribuée", "Qualifiée"])
           .order("recue_le", { ascending: false })
           .limit(20),
         supabase
