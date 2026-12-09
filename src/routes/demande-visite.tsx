@@ -41,6 +41,7 @@ function Page() {
     gerant: "",
     nom: "",
     metier: "Autre commerce",
+    siret: "",
     horaires: "",
     email: "",
     telephone: "",
@@ -60,6 +61,8 @@ function Page() {
       return setErreur("Indiquez un code postal à 5 chiffres.");
     if (!f.email.trim() && !f.telephone.trim())
       return setErreur("Indiquez un téléphone ou une adresse e-mail.");
+    if (f.siret.replace(/\s/g, "") && !/^[0-9]{14}$/.test(f.siret.replace(/\s/g, "")))
+      return setErreur("Le SIRET doit comporter 14 chiffres (ou laissez le champ vide).");
     if (!f.consentement)
       return setErreur("Cochez la case pour que nous puissions traiter votre demande.");
     const corps: Record<string, unknown> = {
@@ -70,6 +73,7 @@ function Page() {
       gerant: f.gerant.trim(),
       nom: f.nom.trim(),
       metier: f.metier,
+      siret: f.siret.replace(/\s/g, ""),
       horaires: f.horaires.trim(),
       email: f.email.trim(),
       telephone: f.telephone.trim(),
@@ -234,6 +238,17 @@ function Page() {
                     onChange={(e) => maj("telephone", e.target.value)}
                   />
                 </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="siret">N° SIRET (facultatif)</Label>
+                <Input
+                  id="siret"
+                  inputMode="numeric"
+                  maxLength={17}
+                  placeholder="14 chiffres"
+                  value={f.siret}
+                  onChange={(e) => maj("siret", e.target.value.replace(/[^\d ]/g, ""))}
+                />
               </div>
               <div className="flex flex-col gap-3 md:flex-row">
                 <div className="flex flex-1 flex-col gap-1.5">

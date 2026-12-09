@@ -17,6 +17,7 @@ type Demande = {
   enseigne: string | null;
   nom: string | null;
   gerant: string | null;
+  siret: string | null;
   adresse: string | null;
   code_postal: string | null;
   email: string | null;
@@ -54,7 +55,7 @@ function Page() {
         supabase
           .from("demandes_entrantes")
           .select(
-            "id,recue_le,enseigne,nom,gerant,adresse,code_postal,email,telephone,message,disponibilite_visite,canal,commune_id,prospect_id,metier,commune_saisie,traitement,hors_zone_ou_cible,commercial_suggere_id,commercial_alerte_id,a_traiter_le",
+            "id,recue_le,enseigne,nom,gerant,siret,adresse,code_postal,email,telephone,message,disponibilite_visite,canal,commune_id,prospect_id,metier,commune_saisie,traitement,hors_zone_ou_cible,commercial_suggere_id,commercial_alerte_id,a_traiter_le",
           )
           .or("traitement.is.null,traitement.in.(Nouvelle,Attribuée,Qualifiée)")
           .order("recue_le", { ascending: false }),
@@ -189,6 +190,7 @@ function Page() {
                         </div>
                       )}
                       {x.gerant && <div>Gérant : {x.gerant}</div>}
+                      {x.siret && <div>SIRET : {x.siret}</div>}
                       {x.nom && x.enseigne && x.nom !== x.gerant && <div>Contact : {x.nom}</div>}
                       {x.telephone && <div>Téléphone : {x.telephone}</div>}
                       {x.email && <div>E-mail : {x.email}</div>}
