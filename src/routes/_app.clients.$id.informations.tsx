@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Valeurs = Record<string, string>;
 const CHAMPS = [
+  "metier_id",
+  "siret",
   "adresse",
   "surface_m2",
   "decideur",
@@ -45,6 +47,14 @@ function Page() {
   const [v, setV] = useState<Valeurs>({});
   const [erreur, setErreur] = useState("");
   const [ok, setOk] = useState(false);
+  const metiers = useQuery({
+    queryKey: ["metiers-liste"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("metiers").select("id,metier").order("metier");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   useEffect(() => {
     if (!f) return;
@@ -66,6 +76,9 @@ function Page() {
     setOk(false);
     const adresse = (v["adresse"] ?? "").trim();
     if (!adresse) return setErreur("L'adresse ne peut pas être vide.");
+    const siret = (v["siret"] ?? "").replace(/\s/g, "");
+    if (siret && !/^[0-9]{14}$/.test(siret))
+      return setErreur("Le SIRET doit comporter 14 chiffres.");
     const surface = (v["surface_m2"] ?? "").trim();
     if (surface && !(Number(surface.replace(",", ".")) > 0))
       return setErreur("La surface doit être supérieure à 0.");
@@ -76,6 +89,8 @@ function Page() {
     const { error } = await supabase
       .from("prospects")
       .update({
+        metier_id: v["metier_id"] ? Number(v["metier_id"]) : null,
+        siret: siret || null,
         adresse,
         surface_m2: surface ? Number(surface.replace(",", ".")) : null,
         decideur: vide("decideur"),
@@ -120,6 +135,24 @@ function Page() {
     <form onSubmit={(e) => void enregistrer(e)} className="grid gap-5 lg:grid-cols-2">
       <section className="space-y-3 rounded-lg border bg-white p-5">
         <h3 className="text-lg font-semibold">Le commerce</h3>
+        <div>
+          <Label htmlFor="metier_id">Métier</Label>
+          <select
+            id="metier_id"
+            className={selectCls}
+            disabled={!agir}
+            value={v["metier_id"] ?? ""}
+            onChange={set("metier_id")}
+          >
+            <option value="">— non renseigné —</option>
+            {(metiers.data ?? []).map((m) => (
+              <option key={m.id} value={String(m.id)}>
+                {m.metier}
+              </option>
+            ))}
+          </select>
+        </div>
+        {champ("siret", "SIRET (14 chiffres)")}
         {champ("adresse", "Adresse")}
         {champ("surface_m2", "Surface (m², > 0)")}
         {liste("decideur", "Décideur", DECIDEURS)}

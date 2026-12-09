@@ -40,6 +40,8 @@ function Page() {
     code_postal: "",
     gerant: "",
     nom: "",
+    metier: "Autre commerce",
+    horaires: "",
     email: "",
     telephone: "",
     disponibilite_visite: "",
@@ -67,6 +69,8 @@ function Page() {
       code_postal: f.code_postal,
       gerant: f.gerant.trim(),
       nom: f.nom.trim(),
+      metier: f.metier,
+      horaires: f.horaires.trim(),
       email: f.email.trim(),
       telephone: f.telephone.trim(),
       disponibilite_visite: f.disponibilite_visite.trim(),
@@ -231,15 +235,45 @@ function Page() {
                   />
                 </div>
               </div>
+              <div className="flex flex-col gap-3 md:flex-row">
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Label htmlFor="metier">Type de commerce</Label>
+                  <select
+                    id="metier"
+                    className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                    value={f.metier}
+                    onChange={(e) => maj("metier", e.target.value)}
+                  >
+                    <option>Boulangerie-pâtisserie</option>
+                    <option>Restaurant</option>
+                    <option>Pressing</option>
+                    <option>Autre commerce</option>
+                  </select>
+                </div>
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Label htmlFor="horaires">Horaires d'ouverture</Label>
+                  <Input
+                    id="horaires"
+                    maxLength={300}
+                    placeholder="Ex. mar-sam 8h-19h"
+                    value={f.horaires}
+                    onChange={(e) => maj("horaires", e.target.value)}
+                  />
+                </div>
+              </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="dispo">Disponibilité</Label>
-                <Input
+                <Label htmlFor="dispo">Disponibilité pour la visite</Label>
+                <select
                   id="dispo"
-                  maxLength={300}
-                  placeholder="Jours et horaires préférés"
+                  className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
                   value={f.disponibilite_visite}
                   onChange={(e) => maj("disponibilite_visite", e.target.value)}
-                />
+                >
+                  <option value="">— au choix —</option>
+                  <option>Matin avant ouverture</option>
+                  <option>Après-midi hors rush</option>
+                  <option>Jour de fermeture</option>
+                </select>
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="msg">Message</Label>
