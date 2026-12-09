@@ -123,7 +123,7 @@ export function useJournee() {
           .from("relances")
           .select("id,prospect_id,type,date_prevue,reportee_au,statut,prospects(enseigne)")
           .eq("responsable_id", id)
-          .neq("statut", "Envoyée")
+          .not("statut", "in", "(Envoyée,Validée,Erreur)")
           .lt("date_prevue", jour)
           .order("date_prevue")
           .limit(30),
