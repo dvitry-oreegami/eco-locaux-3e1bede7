@@ -3,7 +3,7 @@ import { Shell } from "@/components/eco/Shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { joursOuvresRestants, jourCourt, moisEnLettres } from "@/lib/dates";
 import { dateFr } from "@/lib/fiche";
-import { useMarquerTraitee } from "@/lib/alertes";
+import { useMarquerTraitee, useRdvFait, useRelanceFaite } from "@/lib/alertes";
 import { useJournee } from "@/lib/journee";
 
 export const Route = createFileRoute("/_app/journee/")({
@@ -23,6 +23,8 @@ function Carte({ titre, children }: { titre: string; children: React.ReactNode }
 function Page() {
   const { data, isLoading, error } = useJournee();
   const marquer = useMarquerTraitee();
+  const rdvFait = useRdvFait();
+  const relanceFaite = useRelanceFaite();
 
   const action = (
     <div className="flex flex-wrap gap-2">
@@ -100,6 +102,15 @@ function Page() {
                 >
                   {r.enseigne ?? "Sans nom"} : ouvrir la fiche
                 </Link>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2 h-7"
+                  disabled={rdvFait.isPending}
+                  onClick={() => rdvFait.mutate(r.id)}
+                >
+                  Marquer comme fait
+                </Button>
               </li>
             ))}
             {data.relancesRetard.map((r) => (
@@ -115,6 +126,15 @@ function Page() {
                 >
                   {r.enseigne ?? "Sans nom"} : ouvrir la fiche
                 </Link>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2 h-7"
+                  disabled={relanceFaite.isPending}
+                  onClick={() => relanceFaite.mutate(r.id)}
+                >
+                  Marquer comme fait
+                </Button>
               </li>
             ))}
             {data.mailsErreur.map((m) => (
