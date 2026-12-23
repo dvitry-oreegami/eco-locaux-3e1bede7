@@ -192,7 +192,7 @@ function Page() {
               {ISSUES.map((i) => (
                 <label
                   key={i.valeur}
-                  className={`cursor-pointer rounded-md border px-3 py-2 text-sm ${issue === i.valeur ? "border-vert bg-vert text-white" : "bg-white"}`}
+                  className={`cursor-pointer rounded-md border px-3 py-2 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert-fonce ${issue === i.valeur ? "border-vert bg-vert text-white" : "bg-white"}`}
                 >
                   <input
                     type="radio"

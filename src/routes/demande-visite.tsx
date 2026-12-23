@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,8 +52,19 @@ function Page() {
   });
   const maj = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
+  const zoneErreur = useRef<HTMLDivElement>(null);
+  const [essai, setEssai] = useState(0);
+
+  // Après chaque envoi refusé, amène le message à l'écran et y place le focus.
+  useEffect(() => {
+    if (!erreur) return;
+    zoneErreur.current?.scrollIntoView({ block: "center" });
+    zoneErreur.current?.focus({ preventScroll: true });
+  }, [erreur, essai]);
+
   async function envoyer(e: FormEvent) {
     e.preventDefault();
+    setEssai((n) => n + 1);
     setErreur("");
     if (!f.enseigne.trim()) return setErreur("Indiquez le nom de votre commerce.");
     if (!f.commune.trim()) return setErreur("Indiquez la commune de votre commerce.");
@@ -139,9 +150,11 @@ function Page() {
                 Eco-Locaux ne vend pas d'énergie et ne fait pas les travaux.
               </p>
               {erreur && (
-                <Message type="erreur" titre="Demande non envoyée">
-                  {erreur}
-                </Message>
+                <div ref={zoneErreur} tabIndex={-1} className="scroll-mt-4">
+                  <Message type="erreur" titre="Demande non envoyée">
+                    {erreur}
+                  </Message>
+                </div>
               )}
               <div className="flex flex-col gap-3 md:flex-row">
                 <div className="flex flex-1 flex-col gap-1.5">

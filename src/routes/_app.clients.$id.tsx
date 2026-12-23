@@ -77,7 +77,7 @@ function Page() {
                 <p className="text-sm text-muted-foreground">
                   {f.metiers?.metier ?? "Métier non renseigné"} ·{" "}
                   {f.communes?.commune ?? "commune ?"} · Donnée{" "}
-                  {(f.qualite_donnee ?? scoring.data?.qualite_donnee ?? "absente").toLowerCase()}
+                  {(scoring.data?.qualite_donnee ?? f.qualite_donnee ?? "absente").toLowerCase()}
                 </p>
               </div>
             </div>
