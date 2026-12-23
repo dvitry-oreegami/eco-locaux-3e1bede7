@@ -253,55 +253,59 @@ function Page() {
                   {ouvert === x.id && (
                     <tr className="bg-muted/30">
                       <td colSpan={6} className="p-3">
-                        mode === "attribuer" ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <select
-                            className={selectCls}
-                            value={com}
-                            onChange={(e) => setCom(e.target.value)}
-                          >
-                            <option value="">Choisir un commercial</option>
-                            {d.data.commerciaux.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.nom}
-                              </option>
-                            ))}
-                          </select>
-                          <Input
-                            className="w-44"
-                            aria-label="Jour de la visite"
-                            type="date"
-                            value={jour}
-                            onChange={(e) => setJour(e.target.value)}
-                          />
-                          <div className="flex gap-2">
-                            <Button size="sm" onClick={() => void attribuer(x)}>
-                              Attribuer
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => setOuvert(null)}>
-                              Annuler
-                            </Button>
+                        {mode === "attribuer" ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <select
+                              className={selectCls}
+                              value={com}
+                              onChange={(e) => setCom(e.target.value)}
+                            >
+                              <option value="">Choisir un commercial</option>
+                              {d.data.commerciaux.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.nom}
+                                </option>
+                              ))}
+                            </select>
+                            <Input
+                              className="w-44"
+                              aria-label="Jour de la visite"
+                              type="date"
+                              value={jour}
+                              onChange={(e) => setJour(e.target.value)}
+                            />
+                            <div className="flex gap-2">
+                              <Button size="sm" onClick={() => void attribuer(x)}>
+                                Attribuer
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => setOuvert(null)}>
+                                Annuler
+                              </Button>
+                            </div>
                           </div>
-                        </div>
                         ) : (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Input
-                            className="max-w-md"
-                            placeholder="Motif (obligatoire)"
-                            maxLength={300}
-                            value={motif}
-                            onChange={(e) => setMotif(e.target.value)}
-                          />
-                          <div className="flex gap-2">
-                            <Button size="sm" variant="destructive" onClick={() => void classer(x)}>
-                              Classer
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => setOuvert(null)}>
-                              Annuler
-                            </Button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Input
+                              className="max-w-md"
+                              placeholder="Motif (obligatoire)"
+                              maxLength={300}
+                              value={motif}
+                              onChange={(e) => setMotif(e.target.value)}
+                            />
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => void classer(x)}
+                              >
+                                Classer
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => setOuvert(null)}>
+                                Annuler
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                        )
+                        )}
                       </td>
                     </tr>
                   )}
