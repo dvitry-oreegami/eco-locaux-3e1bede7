@@ -169,8 +169,7 @@ function Page() {
               ))}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Google Maps par parties de 4 arrêts (limite de 3 étapes intermédiaires sur mobile). La
-              carte intégrée et la fiche client arrivent dans les lots suivants.
+              Google Maps par parties de 4 arrêts (limite de 3 étapes intermédiaires sur mobile).
             </p>
           </section>
         </>

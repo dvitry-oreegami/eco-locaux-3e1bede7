@@ -285,7 +285,7 @@ function Page() {
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Le compte rendu complet se remplit dans la fiche client (lot suivant).
+                Le compte rendu complet se remplit dans la fiche client.
               </p>
             </div>
           )}
