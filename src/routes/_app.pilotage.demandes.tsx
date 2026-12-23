@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -163,75 +163,98 @@ function Page() {
             </thead>
             <tbody>
               {d.data.demandes.map((x) => (
-                <tr key={x.id} className="border-t align-top">
-                  <td className="p-3">{x.recue_le ? dateFr(x.recue_le) : "—"}</td>
-                  <td className="p-3">
-                    <div className="font-medium">
-                      {x.prospect_id ? (
-                        <Link
-                          to="/clients/$id"
-                          params={{ id: String(x.prospect_id) }}
-                          className="text-vert-fonce underline"
-                        >
-                          {x.enseigne ?? x.nom ?? "Commerce sans nom"}
-                        </Link>
-                      ) : (
-                        (x.enseigne ?? x.nom ?? "Commerce sans nom")
-                      )}
-                    </div>
-                    {x.prospect_id && (
-                      <div className="text-xs font-medium text-orange">
-                        Fiche existante : cliquez sur le nom pour l'ouvrir
+                <Fragment key={x.id}>
+                  <tr className="border-t align-top">
+                    <td className="p-3">{x.recue_le ? dateFr(x.recue_le) : "—"}</td>
+                    <td className="p-3">
+                      <div className="font-medium">
+                        {x.prospect_id ? (
+                          <Link
+                            to="/clients/$id"
+                            params={{ id: String(x.prospect_id) }}
+                            className="text-vert-fonce underline"
+                          >
+                            {x.enseigne ?? x.nom ?? "Commerce sans nom"}
+                          </Link>
+                        ) : (
+                          (x.enseigne ?? x.nom ?? "Commerce sans nom")
+                        )}
                       </div>
-                    )}
-                    <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-                      {x.adresse && (
-                        <div>
-                          Adresse : {x.adresse}
-                          {x.code_postal ? `, ${x.code_postal}` : ""}
+                      {x.prospect_id && (
+                        <div className="text-xs font-medium text-orange">
+                          Fiche existante : cliquez sur le nom pour l'ouvrir
                         </div>
                       )}
-                      {x.gerant && <div>Gérant : {x.gerant}</div>}
-                      {x.siret && <div>SIRET : {x.siret}</div>}
-                      {x.nom && x.enseigne && x.nom !== x.gerant && <div>Contact : {x.nom}</div>}
-                      {x.telephone && <div>Téléphone : {x.telephone}</div>}
-                      {x.email && <div>E-mail : {x.email}</div>}
-                      {x.disponibilite_visite && (
-                        <div>Disponibilité : {x.disponibilite_visite}</div>
-                      )}
-                      {x.message && <div>Message : {x.message}</div>}
-                      {x.canal && <div>Reçue par : {x.canal}</div>}
-                    </div>
-                  </td>
-                  <td className="p-3">{x.metier ?? "—"}</td>
-                  <td className="p-3">
-                    {x.commune_saisie ?? communeDe(x)?.commune ?? "—"}
-                    {x.code_postal && (
-                      <div className="text-xs text-muted-foreground">{x.code_postal}</div>
-                    )}
-                  </td>
-                  <td className="p-3">
-                    {x.hors_zone_ou_cible
-                      ? "Hors cible ou hors zone"
-                      : x.commercial_suggere_id
-                        ? nom(x.commercial_suggere_id)
-                        : zoneDe(x)
-                          ? `Aucun commercial sur la zone « ${zoneDe(x)} »`
-                          : "Commune non reconnue : choisissez un commercial"}
-                    {!x.hors_zone_ou_cible && zoneDe(x) && (
-                      <div className="text-xs text-muted-foreground">Zone : {zoneDe(x)}</div>
-                    )}
-                    {x.traitement === "Attribuée" && (
-                      <div className="text-xs text-muted-foreground">
-                        Attribuée à {nom(x.commercial_alerte_id)}
-                        {x.a_traiter_le ? ` · à traiter le ${dateFr(x.a_traiter_le)}` : ""}
+                      <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                        {x.adresse && (
+                          <div>
+                            Adresse : {x.adresse}
+                            {x.code_postal ? `, ${x.code_postal}` : ""}
+                          </div>
+                        )}
+                        {x.gerant && <div>Gérant : {x.gerant}</div>}
+                        {x.siret && <div>SIRET : {x.siret}</div>}
+                        {x.nom && x.enseigne && x.nom !== x.gerant && <div>Contact : {x.nom}</div>}
+                        {x.telephone && <div>Téléphone : {x.telephone}</div>}
+                        {x.email && <div>E-mail : {x.email}</div>}
+                        {x.disponibilite_visite && (
+                          <div>Disponibilité : {x.disponibilite_visite}</div>
+                        )}
+                        {x.message && <div>Message : {x.message}</div>}
+                        {x.canal && <div>Reçue par : {x.canal}</div>}
                       </div>
-                    )}
-                  </td>
-                  <td className="p-3">
-                    {ouvert === x.id ? (
-                      mode === "attribuer" ? (
-                        <div className="space-y-2">
+                    </td>
+                    <td className="p-3">{x.metier ?? "—"}</td>
+                    <td className="p-3">
+                      {x.commune_saisie ?? communeDe(x)?.commune ?? "—"}
+                      {x.code_postal && (
+                        <div className="text-xs text-muted-foreground">{x.code_postal}</div>
+                      )}
+                    </td>
+                    <td className="p-3">
+                      {x.hors_zone_ou_cible
+                        ? "Hors cible ou hors zone"
+                        : x.commercial_suggere_id
+                          ? nom(x.commercial_suggere_id)
+                          : zoneDe(x)
+                            ? `Aucun commercial sur la zone « ${zoneDe(x)} »`
+                            : "Commune non reconnue : choisissez un commercial"}
+                      {!x.hors_zone_ou_cible && zoneDe(x) && (
+                        <div className="text-xs text-muted-foreground">Zone : {zoneDe(x)}</div>
+                      )}
+                      {x.traitement === "Attribuée" && (
+                        <div className="text-xs text-muted-foreground">
+                          Attribuée à {nom(x.commercial_alerte_id)}
+                          {x.a_traiter_le ? ` · à traiter le ${dateFr(x.a_traiter_le)}` : ""}
+                        </div>
+                      )}
+                    </td>
+                    <td className="p-3">
+                      {ouvert !== x.id && (
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => ouvrir(x, "attribuer")}
+                          >
+                            {x.traitement === "Attribuée" ? "Réattribuer" : "Attribuer"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => ouvrir(x, "sans-suite")}
+                          >
+                            Sans suite
+                          </Button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                  {ouvert === x.id && (
+                    <tr className="bg-muted/30">
+                      <td colSpan={6} className="p-3">
+                        mode === "attribuer" ? (
+                        <div className="flex flex-wrap items-center gap-2">
                           <select
                             className={selectCls}
                             value={com}
@@ -245,6 +268,8 @@ function Page() {
                             ))}
                           </select>
                           <Input
+                            className="w-44"
+                            aria-label="Jour de la visite"
                             type="date"
                             value={jour}
                             onChange={(e) => setJour(e.target.value)}
@@ -258,9 +283,10 @@ function Page() {
                             </Button>
                           </div>
                         </div>
-                      ) : (
-                        <div className="space-y-2">
+                        ) : (
+                        <div className="flex flex-wrap items-center gap-2">
                           <Input
+                            className="max-w-md"
                             placeholder="Motif (obligatoire)"
                             maxLength={300}
                             value={motif}
@@ -275,19 +301,11 @@ function Page() {
                             </Button>
                           </div>
                         </div>
-                      )
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" onClick={() => ouvrir(x, "attribuer")}>
-                          {x.traitement === "Attribuée" ? "Réattribuer" : "Attribuer"}
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => ouvrir(x, "sans-suite")}>
-                          Sans suite
-                        </Button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
+                        )
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>

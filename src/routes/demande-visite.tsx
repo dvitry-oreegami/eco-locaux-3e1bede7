@@ -67,6 +67,7 @@ function Page() {
     setEssai((n) => n + 1);
     setErreur("");
     if (!f.enseigne.trim()) return setErreur("Indiquez le nom de votre commerce.");
+    if (!f.adresse.trim()) return setErreur("Indiquez l'adresse de votre commerce.");
     if (!f.commune.trim()) return setErreur("Indiquez la commune de votre commerce.");
     if (!/^[0-9]{5}$/.test(f.code_postal))
       return setErreur("Indiquez un code postal à 5 chiffres.");
@@ -193,7 +194,7 @@ function Page() {
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="adresse">Adresse du commerce</Label>
+                <Label htmlFor="adresse">Adresse du commerce *</Label>
                 <Input
                   id="adresse"
                   autoComplete="street-address"

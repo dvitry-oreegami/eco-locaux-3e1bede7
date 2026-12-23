@@ -5,6 +5,7 @@ import { Shell } from "@/components/eco/Shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { aujourdhui, dateParis } from "@/lib/dates";
+import { partiesItineraire } from "@/lib/itineraire";
 import { useAuth } from "@/lib/auth";
 import { useJournee } from "@/lib/journee";
 
@@ -72,15 +73,9 @@ function Page() {
   }
 
   const etapes = journee.data?.etapes ?? [];
-  const parQuatre: string[][] = [];
-  for (let i = 0; i < etapes.length; i += 4) {
-    parQuatre.push(
-      etapes
-        .slice(i, i + 4)
-        .map((e) => e.prospects?.adresse ?? "")
-        .filter(Boolean),
-    );
-  }
+  const { parties, sansAdresse } = partiesItineraire(
+    etapes.map((e) => ({ ordre: e.ordre, adresse: e.prospects?.adresse })),
+  );
 
   return (
     <Shell
@@ -156,18 +151,26 @@ function Page() {
           <section className="mt-5 rounded-lg border bg-white p-4 text-sm">
             <h2 className="mb-2 text-lg">Itinéraire</h2>
             <div className="flex flex-wrap gap-2">
-              {parQuatre.map((adr, i) => (
+              {parties.map((p) => (
                 <a
-                  key={i}
+                  key={p.numeros[0]}
                   className={buttonVariants({ variant: "outline", size: "sm" })}
-                  href={lienMaps(adr)}
+                  href={lienMaps(p.adresses)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Ouvrir dans Google Maps : arrêts {i * 4 + 1} à {i * 4 + adr.length}
+                  Ouvrir dans Google Maps : {p.numeros.length > 1 ? "arrêts" : "arrêt"}{" "}
+                  {p.numeros.join(", ")}
                 </a>
               ))}
             </div>
+            {sansAdresse.length > 0 && (
+              <p className="mt-2 text-orange">
+                Sans adresse, donc absent de l'itinéraire :{" "}
+                {sansAdresse.length > 1 ? "arrêts" : "arrêt"} {sansAdresse.join(", ")}. Complétez la
+                fiche.
+              </p>
+            )}
             <p className="mt-2 text-xs text-muted-foreground">
               Google Maps par parties de 4 arrêts (limite de 3 étapes intermédiaires sur mobile).
             </p>
