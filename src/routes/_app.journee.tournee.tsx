@@ -237,7 +237,7 @@ function Page() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
           {(profil?.role === "Commercial" || maintenance) && moi != null && (
-            <div className="lg:col-span-2">
+            <div className="min-w-0 lg:col-span-2">
               <RechercheSirene
                 commercialId={moi}
                 choisis={choix.map((c) => c.id)}

@@ -199,7 +199,7 @@ export function RechercheSirene({
           ) : (
             <form
               onSubmit={(e) => void chercher(e)}
-              className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+              className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
             >
               <div>
                 <Label htmlFor="rs-metier">Métier</Label>
