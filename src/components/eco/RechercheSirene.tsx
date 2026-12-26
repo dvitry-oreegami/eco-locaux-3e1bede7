@@ -26,6 +26,9 @@ type Resultat = {
   prospect_ids: number[] | null;
 };
 
+const rang = (priorite: string | null) =>
+  (priorite?.startsWith("Prioritaire") ? "0" : "1") + (priorite ?? "");
+
 export function messageResultat(r: Resultat): string {
   const crees = r.crees ?? 0;
   if (crees > 0) {
@@ -65,7 +68,7 @@ export function RechercheSirene({
     queryFn: async () => {
       const [zc, mt] = await Promise.all([
         supabase.from("zones_commerciaux").select("zone_id").eq("commercial_id", commercialId),
-        supabase.from("metiers").select("id,metier,priorite,codes_naf").order("priorite"),
+        supabase.from("metiers").select("id,metier,priorite,codes_naf"),
       ]);
       if (zc.error) throw new Error(zc.error.message);
       if (mt.error) throw new Error(mt.error.message);
@@ -76,7 +79,10 @@ export function RechercheSirene({
           priorite: string | null;
           codes_naf: string[] | null;
         }[]
-      ).filter((m) => m.priorite && !m.priorite.startsWith("Hors cible") && m.codes_naf?.length);
+      )
+        .filter((m) => m.priorite && !m.priorite.startsWith("Hors cible") && m.codes_naf?.length)
+        // Les métiers prioritaires de l'étude d'abord (1, 2, 3), puis les extensions.
+        .sort((a, b) => rang(a.priorite).localeCompare(rang(b.priorite)));
       const zones = ((zc.data ?? []) as { zone_id: number }[]).map((z) => z.zone_id);
       if (zones.length === 0) return { metiers, communes: [] };
       // Une zone peut dépasser 1000 communes : lecture par tranches.
