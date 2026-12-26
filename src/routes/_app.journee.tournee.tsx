@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { RechercheSirene } from "@/components/eco/RechercheSirene";
 import { Shell } from "@/components/eco/Shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -235,6 +236,15 @@ function Page() {
         </form>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+          {(profil?.role === "Commercial" || maintenance) && moi != null && (
+            <div className="lg:col-span-2">
+              <RechercheSirene
+                commercialId={moi}
+                choisis={choix.map((c) => c.id)}
+                onChoisir={basculer}
+              />
+            </div>
+          )}
           <section className="rounded-lg border bg-white p-5">
             <form
               className="mb-4 flex gap-2"
